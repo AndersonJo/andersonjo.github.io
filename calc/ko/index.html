@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엔지니어의 계산기: Spark 설정, LLM VRAM, 클라우드 비용 | Incredible.AI</title>
+<meta name="description" content="데이터·ML 엔지니어를 위한 무료 계산기. Spark executor memory와 cluster 비용, 로컬 LLM VRAM 계산 등. 공식과 출처, 가격 기준일을 함께 보여준다.">
+<link rel="canonical" href="https://incredible.ai/calc/ko/">
+<link rel="alternate" hreflang="en" href="https://incredible.ai/calc/">
+<link rel="alternate" hreflang="ko" href="https://incredible.ai/calc/ko/">
+<link rel="alternate" hreflang="x-default" href="https://incredible.ai/calc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Incredible.AI">
+<meta property="og:title" content="엔지니어의 계산기">
+<meta property="og:description" content="Spark executor 설정과 cluster 비용, 로컬 LLM VRAM 계산 등. 모든 페이지에 공식과 출처가 있다.">
+<meta property="og:url" content="https://incredible.ai/calc/ko/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/calc/calc.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "엔지니어의 계산기",
+  "url": "https://incredible.ai/calc/ko/",
+  "inLanguage": "ko",
+  "description": "출처가 있는 기본값과 기준일이 적힌 가격으로 계산하는 데이터·ML 엔지니어용 계산기.",
+  "hasPart": [
+    { "@type": "WebApplication", "name": "Spark executor memory · cluster 비용 계산기", "url": "https://incredible.ai/calc/spark/ko/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any" },
+    { "@type": "WebApplication", "name": "내 GPU로 이 모델 돌아갈까? 로컬 LLM VRAM 계산기", "url": "https://incredible.ai/can-i-run/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any" }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="calc-top">
+  <div class="calc-top-in">
+    <a class="calc-brand" href="/blog/">Incredible.AI</a>
+    <nav class="calc-nav" aria-label="사이트">
+      <a href="/calc/ko/" aria-current="page">계산기</a>
+      <a href="/blog/">블로그</a>
+    </nav>
+    <a class="calc-lang" href="/calc/" hreflang="en" lang="en">English</a>
+  </div>
+</header>
+
+<main class="calc">
+  <p class="calc-eyebrow">엔지니어의 계산기</p>
+  <h1>데이터·ML 엔지니어를 위한 계산기</h1>
+  <p class="calc-lede">계산기마다 공식, 기본값의 출처 링크, 가격을 읽은 날짜를 같이 적었다. 추정한 숫자에는 추정이라고 표시했다.</p>
+
+  <div class="calc-hub" id="calc-list">
+    <a class="calc-hub-card" href="/calc/spark/ko/">
+      <span class="calc-eyebrow">Apache Spark</span>
+      <h2>Spark executor memory · cluster 비용</h2>
+      <p>Node당 executor 수, executor memory와 overhead, shuffle partition, 바로 쓰는 spark-submit, 그리고 EMR·Databricks·Dataproc·Kubernetes에서 1회 실행 비용.</p>
+      <span class="go">계산기 열기 →</span>
+    </a>
+    <a class="calc-hub-card" href="/can-i-run/">
+      <span class="calc-eyebrow">로컬 LLM</span>
+      <h2>내 GPU로 이 모델 돌아갈까?</h2>
+      <p>GPU, 모델, quantization, context length를 고르면 VRAM에 들어가는지와 대략의 tokens/sec를 계산한다.</p>
+      <span class="go">계산기 열기 →</span>
+    </a>
+  </div>
+</main>
+
+<footer class="calc-foot">
+  <div class="calc-foot-in">
+    <span>Incredible.AI · Anderson Jo</span>
+    <a href="/blog/">블로그</a>
+    <a href="/calc/" hreflang="en" lang="en">English</a>
+  </div>
+</footer>
+</body>
+</html>

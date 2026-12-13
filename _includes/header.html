@@ -4,6 +4,11 @@
       <div class="header-brand">
         <a class="site-title" href="{{ site.baseurl }}/blog/">{{ site.title }}</a>
         <span class="site-subtitle">Building tomorrow's intelligence, today</span>
+        <nav class="site-links" aria-label="Site">
+          <a href="{{ site.baseurl }}/blog/">Blog</a>
+          <a href="{{ site.baseurl }}/calc/">Calculators · 계산기</a>
+          <a href="{{ site.baseurl }}/can-i-run/">Can I run it? · GPU 계산기</a>
+        </nav>
       </div>
     </div>
   </div>
@@ -46,6 +51,25 @@
     font-size: 0.875rem;
     color: #6c757d;
     font-weight: 500;
+}
+
+.site-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.site-links a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.site-links a:hover {
+    text-decoration: underline;
 }
 
 /* Responsive Design */

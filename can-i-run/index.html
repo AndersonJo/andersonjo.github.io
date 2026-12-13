@@ -1,0 +1,127 @@
+---
+layout: default
+title: "내 GPU로 이 모델 돌아갈까? - 로컬 LLM VRAM 계산기"
+permalink: /can-i-run/
+---
+<link rel="stylesheet" href="{{ '/assets/can-i-run/style.css' | prepend: site.baseurl }}?v=1">
+
+<div class="cir">
+  <p class="cir-eyebrow">Can I run it?</p>
+  <h1>내 GPU로 이 모델 돌아갈까?</h1>
+  <p class="cir-lede">GPU, 모델, quantization, context length를 고르면 VRAM에 들어가는지와 대략의 속도를 계산한다. 로컬 LLM을 받기 전에 먼저 확인하는 용도다.</p>
+  <p class="cir-counts" id="cir-counts"></p>
+
+  <form class="cir-form" onsubmit="return false" aria-label="계산 조건">
+    <div class="cir-field cir-field-gpu">
+      <label for="cir-gpu">GPU</label>
+      <select id="cir-gpu"></select>
+    </div>
+    <div class="cir-field cir-field-model">
+      <label for="cir-model">모델</label>
+      <select id="cir-model"></select>
+    </div>
+    <div class="cir-field cir-field-wide" id="cir-vram-field" hidden>
+      <label for="cir-vram">VRAM (GB)</label>
+      <input id="cir-vram" type="number" min="1" max="2048" step="1" inputmode="decimal">
+    </div>
+    <div class="cir-field cir-field-quant">
+      <label for="cir-quant">Quantization</label>
+      <select id="cir-quant"></select>
+    </div>
+    <div class="cir-field cir-field-ctx">
+      <label for="cir-ctx">Context length (tokens)</label>
+      <select id="cir-ctx"></select>
+    </div>
+    <div class="cir-field cir-field-wide" id="cir-ram-field" hidden>
+      <label class="cir-check"><input id="cir-ram" type="checkbox"> <span id="cir-ram-label"></span></label>
+    </div>
+  </form>
+
+  <div class="cir-result" id="cir-result" aria-live="polite">
+    <noscript><p class="cir-error">이 계산기는 JavaScript가 켜져 있어야 동작한다.</p></noscript>
+  </div>
+
+  <div class="cir-share">
+    <input id="cir-share-url" type="text" readonly aria-label="이 결과의 링크">
+    <button id="cir-copy" type="button">링크 복사</button>
+  </div>
+
+  <section class="cir-how" id="how">
+    <h2>어떻게 계산하나</h2>
+    <p>필요한 VRAM은 세 덩어리의 합이다. 단위는 nvidia-smi와 같은 1GB = 1024³ bytes 로 맞췄다.</p>
+    <div class="cir-formula">need     = weights + KV cache + overhead
+weights  = GGUF 파일 크기 (Hugging Face에 올라온 실제 크기)
+           파일이 없는 조합은 parameters × bits-per-weight ÷ 8
+KV cache = Σ layers × 2 × KV heads × head dim × 2 bytes × tokens
+           tokens = ctx (sliding-window layer는 min(ctx, window))
+overhead = 0.8 GB + weights의 2% (최대 3 GB)</div>
+    <ul>
+      <li><b>Weights.</b> 가능하면 공식이 아니라 Hugging Face에 올라와 있는 GGUF 파일 크기를 그대로 쓴다. 결과 표에 어느 repo의 파일인지 적혀 있다. MLX 4bit / 8bit처럼 파일 크기를 넣어 두지 않은 조합은 4.5 / 8.5 bit로 계산하고 <span class="cir-tag">추정</span>을 붙인다.</li>
+      <li><b>KV cache.</b> 모델 config.json의 layer 수, KV head 수, head dim으로 계산한다. K와 V 두 개, f16(2 bytes) 기준이다. Gemma·gpt-oss의 sliding-window layer는 window까지만, Qwen3.6 이후의 linear attention layer는 0으로 잡는다. context를 끝까지 채웠을 때의 크기다.</li>
+      <li><b>Overhead.</b> runtime이 잡는 context와 compute buffer를 뭉뚱그린 값이다. runtime과 batch 크기에 따라 달라지고, 모니터가 연결된 GPU는 화면이 쓰는 몫이 더 빠진다.</li>
+      <li><b>Apple Silicon.</b> unified memory 전체를 GPU가 쓰지는 못한다. macOS 기본 한도를 36GB 미만은 2/3, 그 이상은 3/4으로 잡았다.</li>
+      <li><b>판정.</b> need가 사용 가능 메모리의 95% 이하면 "들어간다", 95~100%면 "빠듯하게 들어간다", 넘으면 "안 들어간다".</li>
+    </ul>
+
+    <h2>속도는 어떻게 추정하나</h2>
+    <p>token 하나를 만들 때마다 weights를 한 번씩 읽어야 하므로, 한 요청만 돌릴 때는 memory bandwidth가 속도의 상한이 된다.</p>
+    <div class="cir-formula">읽는 양   = weights (MoE는 weights × active params ÷ 전체 params)
+빠른 쪽   = 1 ÷ ( 읽는 양 ÷ (bandwidth × 효율 상한) + 고정 시간 하한 )
+느린 쪽   = 1 ÷ ( (읽는 양 + KV cache) ÷ (bandwidth × 효율 하한) + 고정 시간 상한 )
+
+효율      NVIDIA 0.50 ~ 0.85 · Apple 0.40 ~ 0.70 · MoE는 여기에 × 0.5
+고정 시간 NVIDIA 1.5 ~ 3 ms · Apple 2 ~ 4 ms (token당)</div>
+    <ul>
+      <li>빠른 쪽은 context가 비어 있을 때, 느린 쪽은 context가 꽉 차서 KV cache까지 매번 읽을 때다.</li>
+      <li>효율과 고정 시간 계수는 널리 알려진 수치대(예: 8B Q4를 24GB 카드에서 초당 100 token 안팎)에 맞춘 경험값이다. 이 블로그에서 측정한 값이 아니다.</li>
+      <li>VRAM에 다 안 들어가는 경우와 bandwidth를 모르는 직접 입력은 속도를 내지 않는다.</li>
+      <li>vLLM의 동시 요청 처리량, speculative decoding(MTP), prompt 처리 속도는 들어 있지 않다.</li>
+    </ul>
+
+    <h2>측정한 값과 추정한 값</h2>
+    <div class="cir-two">
+      <div class="cir-box">
+        <h3><span class="cir-tag cir-tag-measured">블로그 측정</span> 이 블로그 글에 있는 숫자</h3>
+        <ul>
+          <li>MiniMax M2.5 UD-Q3_K_XL, ctx 32,768, RTX PRO 6000 Blackwell: 63 layer 중 8개 overflow, 95,122 MiB 사용 / 1,423 MiB 남음 — <a data-post="llamacpp" href="#"></a></li>
+          <li>Qwen4-35B-A3B BF16을 RTX PRO 6000 (96GB) 1장에서 vLLM으로 서빙, 체크포인트 106GB, MTP 평균 수락 길이 2.0~2.2 — <a data-post="qwen4-lora" href="#"></a></li>
+          <li>gpt-oss-20b의 layer 구조 출력 — <a data-post="unsloth-viz" href="#"></a></li>
+        </ul>
+        <p class="cir-sub">tokens/sec를 잰 글은 아직 없다. 그래서 이 페이지의 속도는 전부 추정이다.</p>
+      </div>
+      <div class="cir-box">
+        <h3><span class="cir-tag">추정</span> 나머지 전부</h3>
+        <ul>
+          <li>KV cache, overhead, 필요 VRAM 합계, 들어간다/안 들어간다 판정</li>
+          <li>tokens/sec 범위</li>
+          <li>파일 크기가 없는 조합의 weights</li>
+        </ul>
+        <p class="cir-sub">모델 사양은 Hugging Face config.json과 safetensors parameter 수, weights는 GGUF 파일 크기, GPU의 VRAM과 memory bandwidth는 제조사 사양에서 가져왔다. 직접 잰 것은 아니고 공개된 값이다.</p>
+      </div>
+    </div>
+
+    <h2>관련 글</h2>
+    <ul class="cir-postlist" id="cir-posts"></ul>
+  </section>
+</div>
+
+{% comment %} key | part of the post's file name. URLs come from Jekyll so they follow the permalink setting. {% endcomment %}
+{% assign cir_keys = "qwen4-lora|Qwen4-Multilingual-Fix-LoRA,rtx6000|Nvidia-RTX-6000-Pro-Blackwell,llamacpp|Llama-cpp-minimax,mlx|2026-05-19-mlx-lm,vllm-k3s|K3s_vLLM,ollama|Ollama-And-Open-WebUI,unsloth-viz|Unsloth_Model_visualization,lora|2026-01-03-Lora_Finetuning" | split: "," %}
+<script>
+  window.CIR_CONFIG = {
+    dataUrl: "{{ '/assets/can-i-run/data.json' | prepend: site.baseurl }}?v=1",
+    posts: {
+      {% for item in cir_keys %}{% assign pair = item | split: "|" %}{% for post in site.posts %}{% if post.path contains pair[1] %}{{ pair[0] | jsonify }}: { "url": {{ post.url | prepend: site.baseurl | jsonify }}, "title": {{ post.title | jsonify }}, "date": "{{ post.date | date: '%Y-%m-%d' }}" },
+      {% endif %}{% endfor %}{% endfor %}
+    }
+  };
+  (function () {
+    var links = document.querySelectorAll(".cir a[data-post]");
+    for (var i = 0; i < links.length; i++) {
+      var p = window.CIR_CONFIG.posts[links[i].getAttribute("data-post")];
+      if (p) { links[i].href = p.url; links[i].textContent = p.title; }
+    }
+  })();
+</script>
+<script src="{{ '/assets/can-i-run/calc.js' | prepend: site.baseurl }}?v=1"></script>
+<script src="{{ '/assets/can-i-run/app.js' | prepend: site.baseurl }}?v=1"></script>

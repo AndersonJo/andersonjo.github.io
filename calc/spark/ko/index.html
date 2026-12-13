@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark executor memory·비용 계산기 (EMR, Databricks, K8s)</title>
+<meta name="description" content="Spark executor 수, executor memory, memoryOverhead, shuffle partition을 EMR·Databricks·Dataproc·Kubernetes 기준으로 계산하고 spark-submit과 1회 비용을 보여준다.">
+<link rel="canonical" href="https://incredible.ai/calc/spark/ko/">
+<link rel="alternate" hreflang="en" href="https://incredible.ai/calc/spark/">
+<link rel="alternate" hreflang="ko" href="https://incredible.ai/calc/spark/ko/">
+<link rel="alternate" hreflang="x-default" href="https://incredible.ai/calc/spark/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Incredible.AI">
+<meta property="og:title" content="Spark executor memory · cluster 비용 계산기">
+<meta property="og:description" content="Node당 executor, executor memory와 overhead, shuffle partition, spark-submit, EMR·Databricks·Dataproc·Kubernetes의 1회 실행 비용.">
+<meta property="og:url" content="https://incredible.ai/calc/spark/ko/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/calc/calc.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://incredible.ai/calc/spark/ko/#app",
+      "name": "Spark executor memory · cluster 비용 계산기",
+      "url": "https://incredible.ai/calc/spark/ko/",
+      "description": "Amazon EMR, EMR Serverless, Databricks, Google Cloud Dataproc, 직접 운영하는 YARN, Kubernetes 기준으로 Spark executor(core, executor memory, memoryOverhead), driver, shuffle partition, dynamic allocation, AQE 설정을 계산하고 on-demand·spot 가격으로 1회 실행 비용을 추정한다.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (브라우저에서 동작)",
+      "inLanguage": "ko",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "dateModified": "2026-12-14",
+      "author": { "@type": "Person", "name": "Anderson Jo", "url": "https://incredible.ai/blog/" },
+      "publisher": { "@type": "Organization", "name": "Incredible.AI", "url": "https://incredible.ai/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "계산기", "item": "https://incredible.ai/calc/ko/" },
+        { "@type": "ListItem", "position": 2, "name": "Spark executor · 비용", "item": "https://incredible.ai/calc/spark/ko/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Spark에서 node당 executor는 몇 개로 잡아야 하나?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Node가 Spark에 내주는 core 수(EMR과 Dataproc은 vCPU 전부, 직접 운영하는 Hadoop node는 vCPU에서 하나 뺀 수)를 executor당 core 4~5개로 나눈다. EMR의 16 vCPU node는 core 4개짜리 executor 4개, OS용으로 core 하나를 남긴 16 core node는 core 5개짜리 3개가 된다. 그다음 node의 container memory를 executor끼리 똑같이 나누고, heap이 31 GB를 넘으면 executor를 더 작게 여러 개로 나눈다." }
+        },
+        {
+          "@type": "Question",
+          "name": "spark.executor.memory와 spark.executor.memoryOverhead는 무엇이 다른가?",
+          "acceptedAnswer": { "@type": "Answer", "text": "spark.executor.memory는 executor의 JVM heap이다. spark.executor.memoryOverhead는 같은 container나 pod 안에서 heap 밖에 쓰는 메모리로, JVM 내부, thread stack, network buffer, PySpark의 Python worker 프로세스가 여기에 들어간다. YARN과 Kubernetes는 container 크기를 memory + memoryOverhead(설정했다면 off-heap과 pyspark memory까지)로 잡는다. 기본 overhead는 executor memory의 10%, 최소 384 MiB이고, Kubernetes의 non-JVM(PySpark, R) job은 40%, Amazon EMR은 18.75%를 쓴다." }
+        },
+        {
+          "@type": "Question",
+          "name": "spark.sql.shuffle.partitions는 어떻게 정하나?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Shuffle 크기(Spark UI의 Shuffle Write, 또는 추정값)를 partition당 약 128 MB로 나누고, executor core당 최소 2개가 되게 한 다음, 마지막 task wave가 꽉 차도록 전체 core 수의 배수로 올린다. 기본값 200은 shuffle이 몇 GB일 때는 괜찮지만 수백 GB에는 턱없이 적다. Adaptive Query Execution이 켜져 있으면 넉넉하게 잡는 편이 낫다. AQE는 작은 partition은 합치지만 보통 크기의 큰 partition을 나누지는 않는다." }
+        },
+        {
+          "@type": "Question",
+          "name": "spark.executor.cores는 왜 5 이하로 두나?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Core 하나가 같은 JVM 안에서 task 하나를 돌린다. 한 executor에서 동시에 도는 task가 5개를 넘으면 task당 HDFS·S3 client 처리량이 떨어지고, 그만큼 커지는 heap 때문에 GC pause도 길어진다. Cloudera의 tuning 가이드와 AWS의 EMR 가이드 모두 executor당 core 4~5개로 정리한다." }
+        },
+        {
+          "@type": "Question",
+          "name": "Executor heap은 왜 32 GB 아래로 두나?",
+          "acceptedAnswer": { "@type": "Answer", "text": "약 32 GB 아래에서는 JVM이 object reference를 4 byte compressed oops로 저장한다. 그 위로 가면 reference마다 8 byte를 써서, 34~40 GB heap이 31 GB heap과 비슷한 양만 담고 full GC는 더 길어진다. 큰 node에서는 heap 31 GB 이하인 executor를 여러 개 띄우는 편이 낫다." }
+        },
+        {
+          "@type": "Question",
+          "name": "Kubernetes와 YARN에서 executor memory 계산은 어떻게 다른가?",
+          "acceptedAnswer": { "@type": "Answer", "text": "YARN에서는 NodeManager가 정해진 양(yarn.nodemanager.resource.memory-mb)을 내놓고, 모든 container를 scheduler의 minimum allocation 단위로 올림한다. Kubernetes에서는 executor pod가 executor memory + memoryOverhead만큼 request와 limit을 걸고, node의 allocatable은 kube-reserved, system-reserved, eviction threshold를 뺀 나머지이며 DaemonSet도 일부를 가져간다. Kubernetes에는 external shuffle service가 없어서 dynamic allocation에 spark.dynamicAllocation.shuffleTracking.enabled가 필요하다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="calc-top">
+  <div class="calc-top-in">
+    <a class="calc-brand" href="/blog/">Incredible.AI</a>
+    <nav class="calc-nav" aria-label="사이트">
+      <a href="/calc/ko/">계산기</a>
+      <a href="/blog/">블로그</a>
+    </nav>
+    <a class="calc-lang" href="/calc/spark/" hreflang="en" lang="en">English</a>
+  </div>
+</header>
+
+<main class="calc">
+  <p class="calc-crumbs"><a href="/calc/ko/">계산기</a> › Spark executor · 비용</p>
+  <p class="calc-eyebrow">Apache Spark 3.5 / 4.x</p>
+  <h1>Spark executor memory · cluster 비용 계산기</h1>
+  <p class="calc-lede">데이터, node type, 플랫폼을 넣으면 node당 executor 수, <code>spark.executor.cores</code>, <code>spark.executor.memory</code>, <code>memoryOverhead</code>, driver 크기, shuffle partition, dynamic allocation과 AQE 설정, 바로 쓰는 <code>spark-submit</code>, 그리고 cluster의 1회·월 비용이 나온다.</p>
+  <p class="calc-meta" id="sp-counts">가격 기준일 2026-12-14. 비용은 모두 추정.</p>
+
+  <form class="calc-form" id="sp-form" onsubmit="return false" aria-label="Job과 cluster">
+    <fieldset class="calc-fieldset">
+      <legend>Job</legend>
+      <div class="calc-field">
+        <label for="sp-data" id="sp-data-label">입력 데이터 크기 (GB, 저장된 크기)</label>
+        <input id="sp-data" type="number" min="0" step="any" inputmode="decimal" value="500">
+      </div>
+      <div class="calc-field">
+        <label for="sp-format">Format</label>
+        <select id="sp-format"></select>
+      </div>
+      <div class="calc-field">
+        <label for="sp-workload">Workload</label>
+        <select id="sp-workload"></select>
+      </div>
+      <div class="calc-field">
+        <label for="sp-lang">API</label>
+        <select id="sp-lang"></select>
+      </div>
+    </fieldset>
+
+    <fieldset class="calc-fieldset">
+      <legend>Cluster</legend>
+      <div class="calc-field span2">
+        <label for="sp-platform">플랫폼</label>
+        <select id="sp-platform"></select>
+      </div>
+      <div class="calc-field span2" id="sp-node-field">
+        <label for="sp-node">Worker node type</label>
+        <select id="sp-node"></select>
+      </div>
+      <div class="calc-field span2" id="sp-worker-note" hidden>
+        <span class="calc-label">Worker 크기</span>
+        <small>EMR Serverless 기본 worker: 4 vCPU, 16 GB, worker마다 executor 하나(heap 14g).</small>
+      </div>
+      <div class="calc-field" id="sp-vc-field" hidden>
+        <label for="sp-vc">Node당 vCPU</label>
+        <input id="sp-vc" type="number" min="1" max="448" step="1" inputmode="numeric">
+      </div>
+      <div class="calc-field" id="sp-mg-field" hidden>
+        <label for="sp-mg">Node당 memory (GiB)</label>
+        <input id="sp-mg" type="number" min="1" step="any" inputmode="decimal">
+      </div>
+      <div class="calc-field" id="sp-hr-field" hidden>
+        <label for="sp-hr">Node 가격 ($/hour)</label>
+        <input id="sp-hr" type="number" min="0" step="any" inputmode="decimal">
+      </div>
+      <div class="calc-field">
+        <span class="calc-label" id="sp-mode-label">Cluster 크기 기준</span>
+        <div class="calc-seg" role="radiogroup" aria-labelledby="sp-mode-label">
+          <label><input type="radio" name="sp-mode" value="nodes" checked><span>Node 수</span></label>
+          <label><input type="radio" name="sp-mode" value="runtime"><span>목표 시간</span></label>
+        </div>
+      </div>
+      <div class="calc-field" id="sp-nodes-field">
+        <label for="sp-nodes" id="sp-nodes-label">Worker node 수</label>
+        <input id="sp-nodes" type="number" min="1" max="2000" step="1" inputmode="numeric" value="10">
+      </div>
+      <div class="calc-field" id="sp-target-field" hidden>
+        <label for="sp-target">목표 실행 시간 (분)</label>
+        <input id="sp-target" type="number" min="1" step="any" inputmode="decimal" value="30">
+      </div>
+      <div class="calc-field" id="sp-spot-field">
+        <label for="sp-spot">Spot worker 비율: <span id="sp-spot-out">0%</span></label>
+        <input id="sp-spot" type="range" min="0" max="100" step="5" value="0">
+      </div>
+      <div class="calc-field" id="sp-runs-field">
+        <label for="sp-runs">한 달 실행 횟수</label>
+        <input id="sp-runs" type="number" min="0" step="1" inputmode="numeric" value="30">
+      </div>
+
+      <details class="calc-adv">
+        <summary>고급: 가정값 바꾸기</summary>
+        <div class="calc-fieldset">
+          <div class="calc-field" id="sp-cores-field">
+            <label for="sp-cores">Executor core 수</label>
+            <input id="sp-cores" type="number" min="1" max="64" step="1" inputmode="numeric" placeholder="자동">
+            <small>비우면 자동(5 이하)으로 고른다.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-rate">Core당 처리량 (MB/s)</label>
+            <input id="sp-rate" type="number" min="0" step="any" inputmode="decimal">
+            <small>Core 하나가 1초에 처리하는 decode된 MB. 지난 실행에서 잰 값을 넣으면 실행 시간이 맞아진다.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-shuffle">잰 shuffle 크기 (GB)</label>
+            <input id="sp-shuffle" type="number" min="0" step="any" inputmode="decimal" placeholder="추정">
+            <small>Spark UI의 "Shuffle Write" 값.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-collect">Driver로 가져오는 결과 (MB)</label>
+            <input id="sp-collect" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+            <small>collect() / toPandas() 크기.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-startup">실행마다 과금되는 시작 시간 (분)</label>
+            <input id="sp-startup" type="number" min="0" step="any" inputmode="decimal">
+            <small>Cluster가 뜨는 동안 내는 시간.</small>
+          </div>
+          <div class="calc-field" id="sp-tier-field" hidden>
+            <label for="sp-tier">Databricks tier</label>
+            <select id="sp-tier">
+              <option value="premium">Premium</option>
+              <option value="enterprise">Enterprise</option>
+            </select>
+          </div>
+        </div>
+      </details>
+    </fieldset>
+  </form>
+
+  <div class="calc-result" id="sp-result" aria-live="polite">
+    <noscript><p class="calc-error">이 계산기는 JavaScript가 켜져 있어야 동작한다. 계산 방법은 아래에 있다.</p></noscript>
+  </div>
+
+  <div id="sp-after">
+    <div class="calc-share">
+      <input id="sp-share-url" type="text" readonly aria-label="이 결과의 링크">
+      <button id="sp-copy-link" class="calc-btn" type="button">링크 복사</button>
+    </div>
+  </div>
+
+  <section class="calc-prose" id="how">
+    <h2>어떻게 계산하나</h2>
+    <p>모든 숫자는 아래 규칙에서 나온다. Spark 기본값은 Spark 3.5와 4.x 문서에서 옮겼고, 대신 경험칙을 쓴 곳은 그렇다고 적고 이유를 붙였다.</p>
+
+    <h3>1. Node 하나가 executor에 내주는 몫</h3>
+    <div class="calc-formula">EMR            YARN memory = EMR이 instance별로 정한 yarn.nodemanager.resource.memory-mb 기본값
+               (m5.4xlarge: 64 GiB 중 57,344 MB). vCPU는 전부 쓴다.
+Dataproc       YARN memory ≈ VM memory의 75%, container는 1,024 MB 단위로 올림
+직접 운영      node RAM − 1 GB, vCPU − 1 (OS, DataNode, NodeManager), 1,024 MB 단위로 올림
+Kubernetes     allocatable = RAM − kube/system reserve − eviction 100 MiB
+               reserve = 처음 4 GiB의 25% + 다음 4의 20% + 다음 8의 10% + 128까지 6% + 그 위 2%
+               여기서 DaemonSet(logging, CNI) 몫 512 MiB, 0.2 vCPU를 더 뺀다
+Databricks     worker마다 executor 하나가 core 전부를 쓴다. heap은 Databricks가 정한다</div>
+    <p>Kubernetes reservation은 GKE가 공개한 공식이다. EKS(255 MiB + pod당 11 MiB)와 AKS(pod당 20 MB + 50 MB, 최대 25%)도 이 크기 node에서는 비슷한 범위가 나온다.</p>
+
+    <h3>2. Executor 모양</h3>
+    <div class="calc-formula">core 수 c = 5, 4, 3, 2, 1 각각에 대해:
+    node당 executor     n = floor(node core / c)
+    container 예산         = node memory / n
+    heap                   = roundUp(heap + overhead(heap), 할당 단위) ≤ 예산을 만족하는
+                             가장 큰 256 MiB 배수
+    overhead(heap)         = max(384 MiB, factor × heap)
+core를 가장 많이 쓰는 c를 고른다. heap이 31 GiB를 넘으면 core를 90%만 쓴 것으로 친다.
+같으면 core가 많은 executor를 고른다</div>
+    <ul>
+      <li><b>Overhead factor.</b> Spark 기본값은 0.10(<code>spark.executor.memoryOverheadFactor</code>)이고 Kubernetes의 non-JVM job은 0.40이다. Amazon EMR은 자체 가이드에서 0.1875를 쓰므로 EMR에는 0.1875를 쓴다. YARN 위의 PySpark는 0.20으로 잡았다. Python worker가 overhead 안에서 돌기 때문에 10%로는 모자랄 때가 많다.</li>
+      <li><b>Core를 5개까지만 쓰는 이유.</b> Cloudera의 tuning 가이드(Ryza, 2015)와 AWS의 EMR memory 가이드 모두 client I/O 처리량과 GC 때문에 executor당 동시 task를 5개로 묶는다.</li>
+      <li><b>31 GiB인 이유.</b> 32 GiB 아래에서는 JVM이 compressed object pointer를 유지한다. Spark tuning 가이드가 <code>-XX:+UseCompressedOops</code>를 언급하는 것도 같은 이유다.</li>
+      <li><b>출처끼리 다른 부분.</b> AWS의 2019년 EMR 글은 executor 몫을 heap 90% / overhead 10%로 나눈다. Spark는 overhead를 <em>heap의</em> 10%로 계산하므로 여기서는 heap + 0.10 × heap = 예산으로 푼다. 같은 container에서 heap이 조금 더 크고, Spark가 실제로 요청하는 크기와 같다. AWS 글은 node마다 core 1개와 1 GB를 남기지만, 지금의 EMR best practice 가이드는 vCPU 전부와 EMR의 YARN memory 표를 쓴다. EMR에는 후자를 따랐다.</li>
+    </ul>
+    <p>Heap 안에서 Spark는 300 MiB를 reserved로 남긴다. 나머지의 60%(<code>spark.memory.fraction</code>)가 execution과 storage가 같이 쓰는 unified memory이고, 그 절반은 cache한 block을 위해 보호된다(<code>spark.memory.storageFraction</code> 0.5). 남은 40%는 사용자 객체를 위한 user memory다.</p>
+
+    <h3>3. Driver</h3>
+    <p>ETL과 streaming은 4 GB, join과 aggregation은 8 GB(broadcast table을 driver에서 만든다), ML은 16 GB. 결과를 collect하면 <code>spark.driver.maxResultSize</code>를 결과의 1.5배로, driver heap을 그 두 배에 2 GB를 더한 값 이상으로 잡는다. EMR과 Dataproc에서는 driver가 client mode로 primary node에서 돌아서 node 비용은 들지만 executor 자리는 차지하지 않는다. 직접 운영하는 YARN(cluster mode)과 Kubernetes에서는 driver가 worker 자리를 차지하므로 그만큼 executor 수가 줄어든다.</p>
+
+    <h3>4. 데이터, partition, 실행 시간</h3>
+    <div class="calc-formula">decode 크기        = 저장 크기 × 팽창률   (Parquet/ORC 3, Avro 1.5, CSV 1, JSON 0.8, .gz 텍스트 3.5–4)
+shuffle 크기       = decode 크기 × workload 비율 × 압축 0.5
+                     (ETL 0.25, join 1.0, aggregation 0.5, ML 0.5) — 잰 값이 있으면 그 값
+shuffle partition  = max(shuffle / 128 MiB, 전체 core × 2), 전체 core의 배수로 올림
+입력 split         = min(128 MiB, max(4 MiB, 저장 크기 / default parallelism))   (Spark 자체 규칙)
+default.parallelism = 전체 executor core × 2
+실행 시간          = decode 크기 / (core당 처리량 × 전체 core)
+                     처리량: ETL 50, aggregation 30, join 15, ML 10, streaming 20 MB/s (core당)</div>
+    <ul>
+      <li>팽창률과 core당 처리량은 경험칙이지 잰 값이 아니다. 실제 값은 schema, 코드, 저장소에 따라 달라진다. <i>고급</i>에 지난 실행에서 잰 값을 넣으면 실행 시간과 비용이 그에 맞춰 바뀐다.</li>
+      <li>Shuffle partition당 128 MiB는 <code>spark.sql.files.maxPartitionBytes</code>와 같은 크기다. shuffle task가 scan task와 비슷한 크기가 되어, task당 overhead는 작고 메모리 안에서 sort할 수 있다. AQE advisory 크기의 기본값은 64 MB인데, 128m로 올리고 <code>coalescePartitions.parallelismFirst=false</code>로 둔다. 기본값 <code>true</code>에서는 AQE가 advisory 크기를 무시하고 1 MB 이상만 맞추기 때문이다.</li>
+      <li>Spark tuning 가이드는 core당 task 2~3개를 권한다. <code>spark.default.parallelism</code>과 shuffle partition 하한에는 2를 썼다(AWS EMR 글과 같다).</li>
+      <li>Streaming: 평균 유입 속도의 2배를 처리하도록 잡고, shuffle partition은 core × 2다. 이 값은 checkpoint에 저장되어 처음 실행한 뒤에는 바꿀 수 없다. dynamic allocation은 끈다.</li>
+    </ul>
+
+    <h3>5. 비용</h3>
+    <div class="calc-formula">시간당 = worker × (on-demand × (1 − spot 비율) + spot × spot 비율)
+       + primary/driver node (항상 on-demand)
+       + EMR 요금 × 전체 node          (EMR, spot node에도 붙는다)
+       + $0.01 × vCPU × 전체 node      (Dataproc)
+       + DBU/h × DBU 단가 × 전체 node  (Databricks, Jobs Compute)
+       EMR Serverless: (executor + driver) × (4 vCPU × $/vCPU-h + 16 GB × $/GB-h)
+1회    = 시간당 × (실행 시간 + 시작 시간), 최소 1분
+월     = 1회 × 한 달 실행 횟수   (streaming: 시간당 × 730)</div>
+    <ul>
+      <li>가격: AWS us-east-1, GCP us-central1, Azure East US, Linux on-demand. 2026-12-14에 각 회사 가격표에서 읽었다(아래 링크). Spot 가격은 같은 날의 snapshot이고 매시간 바뀐다.</li>
+      <li>실행마다 과금되는 시작 시간: EMR 8분, Databricks 5분, Dataproc 2분, Kubernetes와 EMR Serverless 1분, 직접 운영 0분. <i>고급</i>에서 바꿀 수 있다.</li>
+      <li>빠진 것: 저장소(S3, GCS, EBS), 데이터 전송, Kubernetes control plane, reserved instance·savings plan 할인, 세금.</li>
+      <li>비교표는 실행 시간을 지금과 같게 두고 같은 cloud의 같은 크기 node type마다 node 수를 다시 맞춘다. 모든 곳에서 core당 처리량이 같다고 가정하므로 새 세대 CPU는 실제보다 불리하게 나온다.</li>
+    </ul>
+
+    <h3>직접 확인할 수 있는 예</h3>
+    <p>Cloudera의 tuning 가이드는 16 core, 64 GB node 6대를 계산한다. node마다 core 하나와 1 GB를 남기면 <code>--num-executors 17 --executor-cores 5 --executor-memory 19G</code>가 된다. node당 executor 3개에서 application master 자리 하나를 뺀 값이다. <a href="/calc/spark/ko/?p=yarn&amp;n=custom&amp;vc=16&amp;mg=64&amp;nn=6&amp;w=etl">이 계산기도 같은 17 × core 5 × 19g</a>를 낸다. 지금 기본값인 overhead 10%로 계산해도 19,456 + 1,945 MiB가 21 GiB container로 올림된다. 가이드는 Spark 1.3 시절의 overhead 7%를 썼지만 결과는 같다.</p>
+  </section>
+
+  <section class="calc-prose calc-faq" id="faq">
+    <h2>자주 묻는 것</h2>
+    <h3>Spark에서 node당 executor는 몇 개로 잡아야 하나?</h3>
+    <p>Node가 Spark에 내주는 core 수(EMR과 Dataproc은 vCPU 전부, 직접 운영하는 Hadoop node는 vCPU에서 하나 뺀 수)를 executor당 core 4~5개로 나눈다. EMR의 16 vCPU node는 core 4개짜리 executor 4개, OS용으로 core 하나를 남긴 16 core node는 core 5개짜리 3개가 된다. 그다음 node의 container memory를 executor끼리 똑같이 나누고, heap이 31 GB를 넘으면 executor를 더 작게 여러 개로 나눈다.</p>
+    <h3>spark.executor.memory와 spark.executor.memoryOverhead는 무엇이 다른가?</h3>
+    <p><code>spark.executor.memory</code>는 executor의 JVM heap이다. <code>spark.executor.memoryOverhead</code>는 같은 container나 pod 안에서 heap 밖에 쓰는 메모리로, JVM 내부, thread stack, network buffer, PySpark의 Python worker 프로세스가 여기에 들어간다. YARN과 Kubernetes는 container 크기를 memory + memoryOverhead(설정했다면 off-heap과 pyspark memory까지)로 잡는다. 기본 overhead는 executor memory의 10%, 최소 384 MiB이고, Kubernetes의 non-JVM(PySpark, R) job은 40%, Amazon EMR은 18.75%를 쓴다.</p>
+    <h3>spark.sql.shuffle.partitions는 어떻게 정하나?</h3>
+    <p>Shuffle 크기(Spark UI의 Shuffle Write, 또는 추정값)를 partition당 약 128 MB로 나누고, executor core당 최소 2개가 되게 한 다음, 마지막 task wave가 꽉 차도록 전체 core 수의 배수로 올린다. 기본값 200은 shuffle이 몇 GB일 때는 괜찮지만 수백 GB에는 턱없이 적다. Adaptive Query Execution이 켜져 있으면 넉넉하게 잡는 편이 낫다. AQE는 작은 partition은 합치지만 보통 크기의 큰 partition을 나누지는 않는다.</p>
+    <h3>spark.executor.cores는 왜 5 이하로 두나?</h3>
+    <p>Core 하나가 같은 JVM 안에서 task 하나를 돌린다. 한 executor에서 동시에 도는 task가 5개를 넘으면 task당 HDFS·S3 client 처리량이 떨어지고, 그만큼 커지는 heap 때문에 GC pause도 길어진다. Cloudera의 tuning 가이드와 AWS의 EMR 가이드 모두 executor당 core 4~5개로 정리한다.</p>
+    <h3>Executor heap은 왜 32 GB 아래로 두나?</h3>
+    <p>약 32 GB 아래에서는 JVM이 object reference를 4 byte compressed oops로 저장한다. 그 위로 가면 reference마다 8 byte를 써서, 34~40 GB heap이 31 GB heap과 비슷한 양만 담고 full GC는 더 길어진다. 큰 node에서는 heap 31 GB 이하인 executor를 여러 개 띄우는 편이 낫다.</p>
+    <h3>Kubernetes와 YARN에서 executor memory 계산은 어떻게 다른가?</h3>
+    <p>YARN에서는 NodeManager가 정해진 양(<code>yarn.nodemanager.resource.memory-mb</code>)을 내놓고, 모든 container를 scheduler의 minimum allocation 단위로 올림한다. Kubernetes에서는 executor pod가 executor memory + memoryOverhead만큼 request와 limit을 걸고, node의 allocatable은 kube-reserved, system-reserved, eviction threshold를 뺀 나머지이며 DaemonSet도 일부를 가져간다. Kubernetes에는 external shuffle service가 없어서 dynamic allocation에 <code>spark.dynamicAllocation.shuffleTracking.enabled</code>가 필요하다.</p>
+  </section>
+
+  <section class="calc-prose" id="sources">
+    <h2>출처</h2>
+    <ul class="calc-sources">
+      <li>Spark configuration (memoryOverhead, memoryOverheadFactor, memory.fraction, maxResultSize, dynamic allocation): <a href="https://spark.apache.org/docs/latest/configuration.html" rel="noopener">spark.apache.org/docs/latest/configuration.html</a>, <a href="https://spark.apache.org/docs/3.5.4/configuration.html" rel="noopener">3.5.4</a>와 대조</li>
+      <li>Spark tuning (reserved 300 MiB, core당 task 2~3개, compressed oops): <a href="https://spark.apache.org/docs/latest/tuning.html" rel="noopener">tuning.html</a>; AQE 기본값: <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html" rel="noopener">sql-performance-tuning.html</a>; Kubernetes pod memory: <a href="https://spark.apache.org/docs/latest/running-on-kubernetes.html" rel="noopener">running-on-kubernetes.html</a>; YARN: <a href="https://spark.apache.org/docs/latest/running-on-yarn.html" rel="noopener">running-on-yarn.html</a>; checkpoint에 고정되는 streaming 설정: <a href="https://spark.apache.org/docs/4.0.1/streaming/additional-information.html" rel="noopener">Structured Streaming, additional information</a></li>
+      <li>Cloudera, Sandy Ryza, <a href="https://www.cloudera.com/blog/technical/how-to-tune-your-apache-spark-jobs-part-2.html" rel="noopener">How-to: Tune Your Apache Spark Jobs (Part 2)</a></li>
+      <li>AWS, <a href="https://web.archive.org/web/20221226191857/https://aws.amazon.com/blogs/big-data/best-practices-for-successfully-managing-memory-for-apache-spark-applications-on-amazon-emr/" rel="noopener">Best practices for managing memory for Spark applications on Amazon EMR</a>(보관본)과 <a href="https://aws.github.io/aws-emr-best-practices/docs/bestpractices/Applications/Spark/performance" rel="noopener">EMR best practices 가이드</a>(overhead factor 0.1875)</li>
+      <li>EMR instance별 YARN memory: <a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hadoop-task-config.html" rel="noopener">emr-hadoop-task-config.html</a>; EMR Spark 기본값: <a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark-configure.html" rel="noopener">emr-spark-configure.html</a>; EMR Serverless worker: <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html" rel="noopener">app-behavior.html</a>, <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-spark.html" rel="noopener">jobs-spark.html</a></li>
+      <li>Dataproc YARN 비율과 할당 단위: <a href="https://cloud.google.com/data-fusion/docs/concepts/cluster-sizing" rel="noopener">Google Cloud cluster sizing</a>; Databricks의 worker당 executor 하나: <a href="https://kb.databricks.com/clusters/multiple-executors-single-worker" rel="noopener">kb.databricks.com</a>; GKE node reservation: <a href="https://cloud.google.com/kubernetes-engine/docs/concepts/plan-node-sizes" rel="noopener">plan-node-sizes</a></li>
+      <li>가격 (2026-12-14): <a href="https://aws.amazon.com/ec2/pricing/on-demand/" rel="noopener">EC2 on-demand</a>, <a href="https://aws.amazon.com/emr/pricing/" rel="noopener">EMR</a>, <a href="https://aws.amazon.com/ec2/spot/pricing/" rel="noopener">EC2 spot</a>, <a href="https://cloud.google.com/products/compute/pricing/general-purpose" rel="noopener">Compute Engine</a>, <a href="https://cloud.google.com/spot-vms/pricing" rel="noopener">GCP spot</a>, <a href="https://cloud.google.com/dataproc/pricing" rel="noopener">Dataproc</a>, <a href="https://prices.azure.com/api/retail/prices" rel="noopener">Azure Retail Prices API</a>, <a href="https://www.databricks.com/product/pricing/lakeflow-jobs" rel="noopener">Databricks Jobs</a>, <a href="https://azure.microsoft.com/pricing/details/databricks/" rel="noopener">Azure Databricks</a>. 행마다 출처가 달린 전체 표는 <a href="/assets/calc/spark/data.json">data.json</a>에 있다.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="calc-foot">
+  <div class="calc-foot-in">
+    <span>Incredible.AI · Anderson Jo</span>
+    <a href="/calc/ko/">모든 계산기</a>
+    <a href="/blog/">블로그</a>
+    <a href="/calc/spark/" hreflang="en" lang="en">English</a>
+  </div>
+</footer>
+
+<script>window.SPARK_CFG = { dataUrl: "/assets/calc/spark/data.json?v=2" };</script>
+<script src="/assets/calc/common.js?v=2"></script>
+<script src="/assets/calc/spark/calc.js?v=2"></script>
+<script src="/assets/calc/spark/app.js?v=2"></script>
+</body>
+</html>

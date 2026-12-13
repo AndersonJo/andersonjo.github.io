@@ -1,0 +1,1769 @@
+{
+ "updated": "2026-12-14",
+ "sources": {
+  "models": "Hugging Face config.json / safetensors parameter count / GGUF file size (2026-12-14 조회)",
+  "gpus": "NVIDIA·Apple 공식 사양 (VRAM, memory bandwidth = bus width × data rate)"
+ },
+ "quants": [
+  {
+   "id": "Q3_K_M",
+   "label": "GGUF Q3_K_M",
+   "bpw": 3.95,
+   "rt": "gguf"
+  },
+  {
+   "id": "UD-Q3_K_XL",
+   "label": "GGUF UD-Q3_K_XL (Unsloth)",
+   "bpw": null,
+   "rt": "gguf",
+   "file_only": true
+  },
+  {
+   "id": "Q4_K_M",
+   "label": "GGUF Q4_K_M",
+   "bpw": 4.9,
+   "rt": "gguf"
+  },
+  {
+   "id": "Q5_K_M",
+   "label": "GGUF Q5_K_M",
+   "bpw": 5.7,
+   "rt": "gguf"
+  },
+  {
+   "id": "Q6_K",
+   "label": "GGUF Q6_K",
+   "bpw": 6.6,
+   "rt": "gguf"
+  },
+  {
+   "id": "Q8_0",
+   "label": "GGUF Q8_0",
+   "bpw": 8.5,
+   "rt": "gguf"
+  },
+  {
+   "id": "MLX-4bit",
+   "label": "MLX 4bit",
+   "bpw": 4.5,
+   "rt": "mlx"
+  },
+  {
+   "id": "MLX-8bit",
+   "label": "MLX 8bit",
+   "bpw": 8.5,
+   "rt": "mlx"
+  },
+  {
+   "id": "BF16",
+   "label": "BF16 (원본, vLLM 등)",
+   "bpw": 16.0,
+   "rt": "hf"
+  }
+ ],
+ "gpus": [
+  {
+   "id": "rtx-3060",
+   "name": "RTX 3060 12GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 12,
+   "bw": 360,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3060-ti",
+   "name": "RTX 3060 Ti 8GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 8,
+   "bw": 448,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3070",
+   "name": "RTX 3070 8GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 8,
+   "bw": 448,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3070-ti",
+   "name": "RTX 3070 Ti 8GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 8,
+   "bw": 608,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3080",
+   "name": "RTX 3080 10GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 10,
+   "bw": 760,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3080-12gb",
+   "name": "RTX 3080 12GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 12,
+   "bw": 912,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3080-ti",
+   "name": "RTX 3080 Ti 12GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 12,
+   "bw": 912,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3090",
+   "name": "RTX 3090 24GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 24,
+   "bw": 936,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-3090-ti",
+   "name": "RTX 3090 Ti 24GB",
+   "group": "NVIDIA RTX 30",
+   "vram": 24,
+   "bw": 1008,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4060",
+   "name": "RTX 4060 8GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 8,
+   "bw": 272,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4060-ti",
+   "name": "RTX 4060 Ti 8GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 8,
+   "bw": 288,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4060-ti-16gb",
+   "name": "RTX 4060 Ti 16GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 16,
+   "bw": 288,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4070",
+   "name": "RTX 4070 12GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 12,
+   "bw": 504,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4070-super",
+   "name": "RTX 4070 Super 12GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 12,
+   "bw": 504,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4070-ti",
+   "name": "RTX 4070 Ti 12GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 12,
+   "bw": 504,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4070-ti-super",
+   "name": "RTX 4070 Ti Super 16GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 16,
+   "bw": 672,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4080",
+   "name": "RTX 4080 16GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 16,
+   "bw": 717,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4080-super",
+   "name": "RTX 4080 Super 16GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 16,
+   "bw": 736,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-4090",
+   "name": "RTX 4090 24GB",
+   "group": "NVIDIA RTX 40",
+   "vram": 24,
+   "bw": 1008,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5060",
+   "name": "RTX 5060 8GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 8,
+   "bw": 448,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5060-ti",
+   "name": "RTX 5060 Ti 8GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 8,
+   "bw": 448,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5060-ti-16gb",
+   "name": "RTX 5060 Ti 16GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 16,
+   "bw": 448,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5070",
+   "name": "RTX 5070 12GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 12,
+   "bw": 672,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5070-ti",
+   "name": "RTX 5070 Ti 16GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 16,
+   "bw": 896,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5080",
+   "name": "RTX 5080 16GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 16,
+   "bw": 960,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5090",
+   "name": "RTX 5090 32GB",
+   "group": "NVIDIA RTX 50",
+   "vram": 32,
+   "bw": 1792,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-a5000",
+   "name": "RTX A5000 24GB",
+   "group": "NVIDIA workstation",
+   "vram": 24,
+   "bw": 768,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-a6000",
+   "name": "RTX A6000 48GB",
+   "group": "NVIDIA workstation",
+   "vram": 48,
+   "bw": 768,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-5000-ada",
+   "name": "RTX 5000 Ada 32GB",
+   "group": "NVIDIA workstation",
+   "vram": 32,
+   "bw": 576,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-6000-ada",
+   "name": "RTX 6000 Ada 48GB",
+   "group": "NVIDIA workstation",
+   "vram": 48,
+   "bw": 960,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-pro-5000-bw-48",
+   "name": "RTX PRO 5000 Blackwell 48GB",
+   "group": "NVIDIA workstation",
+   "vram": 48,
+   "bw": 1344,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-pro-5000-bw-72",
+   "name": "RTX PRO 5000 Blackwell 72GB",
+   "group": "NVIDIA workstation",
+   "vram": 72,
+   "bw": 1344,
+   "kind": "nvidia"
+  },
+  {
+   "id": "rtx-pro-6000-bw",
+   "name": "RTX PRO 6000 Blackwell 96GB",
+   "group": "NVIDIA workstation",
+   "vram": 96,
+   "bw": 1792,
+   "kind": "nvidia"
+  },
+  {
+   "id": "m1-8",
+   "name": "M1 8GB",
+   "group": "Apple M1",
+   "vram": 8,
+   "bw": 68,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-16",
+   "name": "M1 16GB",
+   "group": "Apple M1",
+   "vram": 16,
+   "bw": 68,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-pro-16",
+   "name": "M1 Pro 16GB",
+   "group": "Apple M1",
+   "vram": 16,
+   "bw": 200,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-pro-32",
+   "name": "M1 Pro 32GB",
+   "group": "Apple M1",
+   "vram": 32,
+   "bw": 200,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-max-32",
+   "name": "M1 Max 32GB",
+   "group": "Apple M1",
+   "vram": 32,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-max-64",
+   "name": "M1 Max 64GB",
+   "group": "Apple M1",
+   "vram": 64,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-ultra-64",
+   "name": "M1 Ultra 64GB",
+   "group": "Apple M1",
+   "vram": 64,
+   "bw": 800,
+   "kind": "apple"
+  },
+  {
+   "id": "m1-ultra-128",
+   "name": "M1 Ultra 128GB",
+   "group": "Apple M1",
+   "vram": 128,
+   "bw": 800,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-8",
+   "name": "M2 8GB",
+   "group": "Apple M2",
+   "vram": 8,
+   "bw": 100,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-16",
+   "name": "M2 16GB",
+   "group": "Apple M2",
+   "vram": 16,
+   "bw": 100,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-24",
+   "name": "M2 24GB",
+   "group": "Apple M2",
+   "vram": 24,
+   "bw": 100,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-pro-16",
+   "name": "M2 Pro 16GB",
+   "group": "Apple M2",
+   "vram": 16,
+   "bw": 200,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-pro-32",
+   "name": "M2 Pro 32GB",
+   "group": "Apple M2",
+   "vram": 32,
+   "bw": 200,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-max-32",
+   "name": "M2 Max 32GB",
+   "group": "Apple M2",
+   "vram": 32,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-max-64",
+   "name": "M2 Max 64GB",
+   "group": "Apple M2",
+   "vram": 64,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-max-96",
+   "name": "M2 Max 96GB",
+   "group": "Apple M2",
+   "vram": 96,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-ultra-64",
+   "name": "M2 Ultra 64GB",
+   "group": "Apple M2",
+   "vram": 64,
+   "bw": 800,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-ultra-128",
+   "name": "M2 Ultra 128GB",
+   "group": "Apple M2",
+   "vram": 128,
+   "bw": 800,
+   "kind": "apple"
+  },
+  {
+   "id": "m2-ultra-192",
+   "name": "M2 Ultra 192GB",
+   "group": "Apple M2",
+   "vram": 192,
+   "bw": 800,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-8",
+   "name": "M3 8GB",
+   "group": "Apple M3",
+   "vram": 8,
+   "bw": 100,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-16",
+   "name": "M3 16GB",
+   "group": "Apple M3",
+   "vram": 16,
+   "bw": 100,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-24",
+   "name": "M3 24GB",
+   "group": "Apple M3",
+   "vram": 24,
+   "bw": 100,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-pro-18",
+   "name": "M3 Pro 18GB",
+   "group": "Apple M3",
+   "vram": 18,
+   "bw": 150,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-pro-36",
+   "name": "M3 Pro 36GB",
+   "group": "Apple M3",
+   "vram": 36,
+   "bw": 150,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-max-36",
+   "name": "M3 Max 36GB",
+   "group": "Apple M3",
+   "vram": 36,
+   "bw": 300,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-max-48",
+   "name": "M3 Max 48GB",
+   "group": "Apple M3",
+   "vram": 48,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-max-64",
+   "name": "M3 Max 64GB",
+   "group": "Apple M3",
+   "vram": 64,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-max-96",
+   "name": "M3 Max 96GB",
+   "group": "Apple M3",
+   "vram": 96,
+   "bw": 300,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-max-128",
+   "name": "M3 Max 128GB",
+   "group": "Apple M3",
+   "vram": 128,
+   "bw": 400,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-ultra-96",
+   "name": "M3 Ultra 96GB",
+   "group": "Apple M3",
+   "vram": 96,
+   "bw": 819,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-ultra-256",
+   "name": "M3 Ultra 256GB",
+   "group": "Apple M3",
+   "vram": 256,
+   "bw": 819,
+   "kind": "apple"
+  },
+  {
+   "id": "m3-ultra-512",
+   "name": "M3 Ultra 512GB",
+   "group": "Apple M3",
+   "vram": 512,
+   "bw": 819,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-16",
+   "name": "M4 16GB",
+   "group": "Apple M4",
+   "vram": 16,
+   "bw": 120,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-24",
+   "name": "M4 24GB",
+   "group": "Apple M4",
+   "vram": 24,
+   "bw": 120,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-32",
+   "name": "M4 32GB",
+   "group": "Apple M4",
+   "vram": 32,
+   "bw": 120,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-pro-24",
+   "name": "M4 Pro 24GB",
+   "group": "Apple M4",
+   "vram": 24,
+   "bw": 273,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-pro-48",
+   "name": "M4 Pro 48GB",
+   "group": "Apple M4",
+   "vram": 48,
+   "bw": 273,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-pro-64",
+   "name": "M4 Pro 64GB",
+   "group": "Apple M4",
+   "vram": 64,
+   "bw": 273,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-max-36",
+   "name": "M4 Max 36GB",
+   "group": "Apple M4",
+   "vram": 36,
+   "bw": 410,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-max-48",
+   "name": "M4 Max 48GB",
+   "group": "Apple M4",
+   "vram": 48,
+   "bw": 546,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-max-64",
+   "name": "M4 Max 64GB",
+   "group": "Apple M4",
+   "vram": 64,
+   "bw": 546,
+   "kind": "apple"
+  },
+  {
+   "id": "m4-max-128",
+   "name": "M4 Max 128GB",
+   "group": "Apple M4",
+   "vram": 128,
+   "bw": 546,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-16",
+   "name": "M5 16GB",
+   "group": "Apple M5",
+   "vram": 16,
+   "bw": 153,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-24",
+   "name": "M5 24GB",
+   "group": "Apple M5",
+   "vram": 24,
+   "bw": 153,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-32",
+   "name": "M5 32GB",
+   "group": "Apple M5",
+   "vram": 32,
+   "bw": 153,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-pro-24",
+   "name": "M5 Pro 24GB",
+   "group": "Apple M5",
+   "vram": 24,
+   "bw": 307,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-pro-48",
+   "name": "M5 Pro 48GB",
+   "group": "Apple M5",
+   "vram": 48,
+   "bw": 307,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-pro-64",
+   "name": "M5 Pro 64GB",
+   "group": "Apple M5",
+   "vram": 64,
+   "bw": 307,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-max-36",
+   "name": "M5 Max 36GB",
+   "group": "Apple M5",
+   "vram": 36,
+   "bw": 460,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-max-48",
+   "name": "M5 Max 48GB",
+   "group": "Apple M5",
+   "vram": 48,
+   "bw": 614,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-max-64",
+   "name": "M5 Max 64GB",
+   "group": "Apple M5",
+   "vram": 64,
+   "bw": 614,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-max-128",
+   "name": "M5 Max 128GB",
+   "group": "Apple M5",
+   "vram": 128,
+   "bw": 614,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-ultra-96",
+   "name": "M5 Ultra 96GB",
+   "group": "Apple M5",
+   "vram": 96,
+   "bw": 1200,
+   "kind": "apple"
+  },
+  {
+   "id": "m5-ultra-512",
+   "name": "M5 Ultra 512GB",
+   "group": "Apple M5",
+   "vram": 512,
+   "bw": 1200,
+   "kind": "apple"
+  }
+ ],
+ "models": [
+  {
+   "id": "llama-3.2-1b",
+   "name": "Llama 3.2 1B",
+   "family": "Llama",
+   "hf": "meta-llama/Llama-3.2-1B-Instruct",
+   "params": 1235814400,
+   "layers": 16,
+   "hidden": 2048,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 16,
+     "kv_heads": 8,
+     "head_dim": 64
+    }
+   ],
+   "max_ctx": 131072,
+   "posts": [
+    "rtx6000"
+   ],
+   "gguf": {
+    "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF",
+    "bytes": {
+     "Q3_K_M": 690843680,
+     "Q4_K_M": 807694368,
+     "Q5_K_M": 911503392,
+     "Q6_K": 1021800480,
+     "Q8_0": 1321082528,
+     "BF16": 2479595264,
+     "UD-Q3_K_XL": 723996704
+    }
+   }
+  },
+  {
+   "id": "llama-3.2-3b",
+   "name": "Llama 3.2 3B",
+   "family": "Llama",
+   "hf": "meta-llama/Llama-3.2-3B-Instruct",
+   "params": 3212749824,
+   "layers": 28,
+   "hidden": 3072,
+   "heads": 24,
+   "kv": [
+    {
+     "layers": 28,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 131072,
+   "gguf": {
+    "repo": "unsloth/Llama-3.2-3B-Instruct-GGUF",
+    "bytes": {
+     "Q3_K_M": 1687159232,
+     "Q4_K_M": 2019377600,
+     "Q5_K_M": 2322153920,
+     "Q6_K": 2643853760,
+     "Q8_0": 3421898816,
+     "BF16": 6433687744,
+     "UD-Q3_K_XL": 1742430656
+    }
+   }
+  },
+  {
+   "id": "llama-3.1-8b",
+   "name": "Llama 3.1 8B",
+   "family": "Llama",
+   "hf": "meta-llama/Llama-3.1-8B-Instruct",
+   "params": 8030261248,
+   "layers": 32,
+   "hidden": 4096,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 32,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 131072,
+   "posts": [
+    "rtx6000",
+    "ollama"
+   ],
+   "gguf": {
+    "repo": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
+    "bytes": {
+     "Q3_K_M": 4018922912,
+     "Q4_K_M": 4920739232,
+     "Q5_K_M": 5732992416,
+     "Q6_K": 6596011424,
+     "Q8_0": 8540775840
+    }
+   }
+  },
+  {
+   "id": "llama-3.3-70b",
+   "name": "Llama 3.3 70B",
+   "family": "Llama",
+   "hf": "meta-llama/Llama-3.3-70B-Instruct",
+   "params": 70553706496,
+   "layers": 80,
+   "hidden": 8192,
+   "heads": 64,
+   "kv": [
+    {
+     "layers": 80,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 131072,
+   "posts": [
+    "ollama"
+   ],
+   "gguf": {
+    "repo": "unsloth/Llama-3.3-70B-Instruct-GGUF",
+    "bytes": {
+     "Q3_K_M": 34267499104,
+     "Q4_K_M": 42520398432,
+     "Q5_K_M": 49949821536,
+     "Q6_K": 57888147872,
+     "Q8_0": 74975054240,
+     "BF16": 141117917856,
+     "UD-Q3_K_XL": 34784725600
+    }
+   }
+  },
+  {
+   "id": "qwen2.5-coder-1.5b",
+   "name": "Qwen2.5-Coder 1.5B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen2.5-Coder-1.5B",
+   "params": 1543714304,
+   "layers": 28,
+   "hidden": 1536,
+   "heads": 12,
+   "kv": [
+    {
+     "layers": 28,
+     "kv_heads": 2,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 32768,
+   "posts": [
+    "rtx6000"
+   ],
+   "gguf": {
+    "repo": "unsloth/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+    "bytes": {
+     "Q3_K_M": 824178208,
+     "Q4_K_M": 986048032,
+     "Q5_K_M": 1125049888,
+     "Q6_K": 1272739360,
+     "Q8_0": 1646572576,
+     "BF16": 3093668896
+    }
+   }
+  },
+  {
+   "id": "qwen3-4b",
+   "name": "Qwen3 4B (2507)",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3-4B-Instruct-2507",
+   "params": 4022468096,
+   "layers": 36,
+   "hidden": 2560,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 36,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 262144,
+   "gguf": {
+    "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "bytes": {
+     "Q3_K_M": 2075618400,
+     "Q4_K_M": 2497281120,
+     "Q5_K_M": 2889514080,
+     "Q6_K": 3306261600,
+     "Q8_0": 4280405600,
+     "BF16": 8051285344,
+     "UD-Q3_K_XL": 2128385120
+    }
+   }
+  },
+  {
+   "id": "qwen3-8b",
+   "name": "Qwen3 8B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3-8B",
+   "params": 8190735360,
+   "layers": 36,
+   "hidden": 4096,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 36,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 40960,
+   "gguf": {
+    "repo": "unsloth/Qwen3-8B-GGUF",
+    "bytes": {
+     "Q3_K_M": 4124161856,
+     "Q4_K_M": 5027784512,
+     "Q5_K_M": 5851113280,
+     "Q6_K": 6725900096,
+     "Q8_0": 8709519168,
+     "BF16": 16388044384,
+     "UD-Q3_K_XL": 4307052352
+    }
+   }
+  },
+  {
+   "id": "qwen3-14b",
+   "name": "Qwen3 14B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3-14B",
+   "params": 14768307200,
+   "layers": 40,
+   "hidden": 5120,
+   "heads": 40,
+   "kv": [
+    {
+     "layers": 40,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 40960,
+   "gguf": {
+    "repo": "unsloth/Qwen3-14B-GGUF",
+    "bytes": {
+     "Q3_K_M": 7321313664,
+     "Q4_K_M": 9001753984,
+     "Q5_K_M": 10514570624,
+     "Q6_K": 12121938304,
+     "Q8_0": 15698534784,
+     "BF16": 29543424160,
+     "UD-Q3_K_XL": 7593917824
+    }
+   }
+  },
+  {
+   "id": "qwen3-32b",
+   "name": "Qwen3 32B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3-32B",
+   "params": 32762123264,
+   "layers": 64,
+   "hidden": 5120,
+   "heads": 64,
+   "kv": [
+    {
+     "layers": 64,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 40960,
+   "gguf": {
+    "repo": "unsloth/Qwen3-32B-GGUF",
+    "bytes": {
+     "Q3_K_M": 15971778208,
+     "Q4_K_M": 19762150048,
+     "Q5_K_M": 23214832288,
+     "Q6_K": 26883307168,
+     "Q8_0": 34817719968,
+     "BF16": 65531575936,
+     "UD-Q3_K_XL": 16403102368
+    }
+   }
+  },
+  {
+   "id": "qwen3-30b-a3b",
+   "name": "Qwen3 30B-A3B (2507)",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "params": 30532122624,
+   "layers": 48,
+   "hidden": 2048,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 48,
+     "kv_heads": 4,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 262144,
+   "active_params": 3300000000.0,
+   "gguf": {
+    "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+    "bytes": {
+     "Q3_K_M": 14711847328,
+     "Q4_K_M": 18556686752,
+     "Q5_K_M": 21725581728,
+     "Q6_K": 25092532640,
+     "Q8_0": 32483932576,
+     "BF16": 61095803232,
+     "UD-Q3_K_XL": 13833048480
+    }
+   }
+  },
+  {
+   "id": "qwen3-coder-30b-a3b",
+   "name": "Qwen3-Coder 30B-A3B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+   "params": 30532122624,
+   "layers": 48,
+   "hidden": 2048,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 48,
+     "kv_heads": 4,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 262144,
+   "active_params": 3300000000.0,
+   "posts": [
+    "rtx6000"
+   ],
+   "gguf": {
+    "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+    "bytes": {
+     "Q3_K_M": 14711850144,
+     "Q4_K_M": 18556689568,
+     "Q5_K_M": 21725584544,
+     "Q6_K": 25092535456,
+     "Q8_0": 32483935392,
+     "BF16": 61095806048,
+     "UD-Q3_K_XL": 13806312608
+    }
+   }
+  },
+  {
+   "id": "qwen3.6-27b",
+   "name": "Qwen3.6 27B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3.6-27B",
+   "params": 27781427952,
+   "layers": 64,
+   "hidden": 5120,
+   "heads": 24,
+   "kv": [
+    {
+     "layers": 16,
+     "kv_heads": 4,
+     "head_dim": 256
+    }
+   ],
+   "max_ctx": 262144,
+   "linear_layers": 48,
+   "note": "linear attention(Gated DeltaNet) layer는 길이와 무관한 고정 크기 state만 쓰므로 KV cache에서 뺐다. full attention layer만 센다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/Qwen3.6-27B-GGUF",
+    "bytes": {
+     "Q3_K_M": 13586217184,
+     "Q4_K_M": 16817244384,
+     "Q5_K_M": 19509790944,
+     "Q6_K": 22523238624,
+     "Q8_0": 28595763424,
+     "BF16": 53808281760,
+     "UD-Q3_K_XL": 14473431264
+    }
+   }
+  },
+  {
+   "id": "qwen3.6-35b-a3b",
+   "name": "Qwen3.6 35B-A3B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3.6-35B-A3B",
+   "params": 35951822704,
+   "layers": 40,
+   "hidden": 2048,
+   "heads": 16,
+   "kv": [
+    {
+     "layers": 10,
+     "kv_heads": 2,
+     "head_dim": 256
+    }
+   ],
+   "max_ctx": 262144,
+   "active_params": 3000000000.0,
+   "linear_layers": 30,
+   "note": "linear attention(Gated DeltaNet) layer는 길이와 무관한 고정 크기 state만 쓰므로 KV cache에서 뺐다. full attention layer만 센다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+    "bytes": {
+     "Q3_K_M": 16600710112,
+     "Q4_K_M": 22134528992,
+     "Q5_K_M": 26456194016,
+     "Q6_K": 29308320736,
+     "Q8_0": 36903140320,
+     "BF16": 69376638176,
+     "UD-Q3_K_XL": 16845511648
+    },
+    "ud": [
+     "Q3_K_M",
+     "Q4_K_M",
+     "Q5_K_M",
+     "Q6_K"
+    ]
+   }
+  },
+  {
+   "id": "qwen3.8-27b",
+   "name": "Qwen3.8 27B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen3.8-27B",
+   "params": 27781427952,
+   "layers": 64,
+   "hidden": 5120,
+   "heads": 24,
+   "kv": [
+    {
+     "layers": 16,
+     "kv_heads": 4,
+     "head_dim": 256
+    }
+   ],
+   "max_ctx": 262144,
+   "linear_layers": 48,
+   "note": "linear attention(Gated DeltaNet) layer는 길이와 무관한 고정 크기 state만 쓰므로 KV cache에서 뺐다. full attention layer만 센다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/Qwen3.8-27B-GGUF",
+    "bytes": {
+     "Q4_K_M": 16564259744,
+     "Q5_K_M": 19870878624,
+     "Q6_K": 21980441504,
+     "Q8_0": 29047086048,
+     "BF16": 54657735616,
+     "UD-Q3_K_XL": 13146393504
+    },
+    "ud": [
+     "Q4_K_M",
+     "Q5_K_M",
+     "Q6_K"
+    ]
+   }
+  },
+  {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4 35B-A3B",
+   "family": "Qwen",
+   "hf": "Qwen/Qwen4-35B-A3B",
+   "params": 56823261843,
+   "layers": 40,
+   "hidden": 2048,
+   "heads": 16,
+   "kv": [
+    {
+     "layers": 10,
+     "kv_heads": 2,
+     "head_dim": 256
+    }
+   ],
+   "max_ctx": 1048576,
+   "active_params": 3000000000.0,
+   "linear_layers": 30,
+   "posts": [
+    "qwen4-lora"
+   ],
+   "note": "linear attention(Gated DeltaNet) layer는 길이와 무관한 고정 크기 state만 쓰므로 KV cache에서 뺐다. full attention layer만 센다. HF 파일의 파라미터 수 56.8B = 본체 35B + n-gram embedding 20B + MTP 2B (model card).",
+   "gguf": {
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "bytes": {
+     "Q4_K_M": 35184587040,
+     "Q5_K_M": 42378167072,
+     "Q6_K": 50947469600,
+     "Q8_0": 59993231392,
+     "BF16": 112810988000,
+     "UD-Q3_K_XL": 30881001760
+    },
+    "ud": [
+     "Q4_K_M",
+     "Q5_K_M",
+     "Q6_K"
+    ]
+   },
+   "ram_table": {
+    "params": 20000000000.0,
+    "label": "n-gram embedding",
+    "bytes": {
+     "Q4_K_M": 11520258240,
+     "Q5_K_M": 15360344256,
+     "Q6_K": 21760487616,
+     "Q8_0": 21760487616,
+     "BF16": 40960917696,
+     "UD-Q3_K_XL": 11520258240
+    },
+    "why": "model card는 n-gram embedding이 accelerator 메모리를 더 쓰지 않는다고 적고 있다. Unsloth GGUF에서도 마지막 shard로 따로 떨어져 있다 (shard 크기로 본 추정)."
+   }
+  },
+  {
+   "id": "gemma-3-4b",
+   "name": "Gemma 3 4B",
+   "family": "Gemma",
+   "hf": "google/gemma-3-4b-it",
+   "params": 4300079472,
+   "layers": 34,
+   "hidden": 2560,
+   "heads": 8,
+   "kv": [
+    {
+     "layers": 29,
+     "kv_heads": 4,
+     "head_dim": 256,
+     "window": 1024
+    },
+    {
+     "layers": 5,
+     "kv_heads": 4,
+     "head_dim": 256
+    }
+   ],
+   "max_ctx": 131072,
+   "note": "sliding-window layer는 window 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/gemma-3-4b-it-GGUF",
+    "bytes": {
+     "Q3_K_M": 2098459776,
+     "Q4_K_M": 2489894016,
+     "Q5_K_M": 2829698176,
+     "Q6_K": 3190740096,
+     "Q8_0": 4130402176,
+     "BF16": 7767803520,
+     "UD-Q3_K_XL": 2150929536
+    }
+   }
+  },
+  {
+   "id": "gemma-3-12b",
+   "name": "Gemma 3 12B",
+   "family": "Gemma",
+   "hf": "google/gemma-3-12b-it",
+   "params": 12187325040,
+   "layers": 48,
+   "hidden": 3840,
+   "heads": 16,
+   "kv": [
+    {
+     "layers": 40,
+     "kv_heads": 8,
+     "head_dim": 256,
+     "window": 1024
+    },
+    {
+     "layers": 8,
+     "kv_heads": 8,
+     "head_dim": 256
+    }
+   ],
+   "max_ctx": 131072,
+   "note": "sliding-window layer는 window 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/gemma-3-12b-it-GGUF",
+    "bytes": {
+     "Q3_K_M": 6008818016,
+     "Q4_K_M": 7300778336,
+     "Q5_K_M": 8445036896,
+     "Q6_K": 9660811616,
+     "Q8_0": 12510212576,
+     "BF16": 23540151520,
+     "UD-Q3_K_XL": 6142818656
+    }
+   }
+  },
+  {
+   "id": "gemma-3-27b",
+   "name": "Gemma 3 27B",
+   "family": "Gemma",
+   "hf": "google/gemma-3-27b-it",
+   "params": 27432406640,
+   "layers": 62,
+   "hidden": 5376,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 52,
+     "kv_heads": 16,
+     "head_dim": 128,
+     "window": 1024
+    },
+    {
+     "layers": 10,
+     "kv_heads": 16,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 131072,
+   "note": "sliding-window layer는 window 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/gemma-3-27b-it-GGUF",
+    "bytes": {
+     "Q3_K_M": 13437640416,
+     "Q4_K_M": 16546688736,
+     "Q5_K_M": 19271675616,
+     "Q6_K": 22166974176,
+     "Q8_0": 28707972192,
+     "BF16": 54027964448,
+     "UD-Q3_K_XL": 13704892128
+    }
+   }
+  },
+  {
+   "id": "gemma-4-e4b",
+   "name": "Gemma 4 E4B",
+   "family": "Gemma",
+   "hf": "google/gemma-4-E4B-it",
+   "params": 7996156490,
+   "layers": 42,
+   "hidden": 2560,
+   "heads": 8,
+   "kv": [
+    {
+     "layers": 35,
+     "kv_heads": 2,
+     "head_dim": 256,
+     "window": 512
+    },
+    {
+     "layers": 7,
+     "kv_heads": 2,
+     "head_dim": 512
+    }
+   ],
+   "max_ctx": 131072,
+   "note": "sliding-window layer는 window 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다. 뒤쪽 18개 layer가 KV를 공유하는 구조(num_kv_shared_layers)인데 여기서는 반영하지 않아 KV cache가 조금 크게 나온다. HF 파라미터 수 8.0B에는 vision/audio encoder와 layer별 embedding이 들어 있다.",
+   "gguf": {
+    "repo": "unsloth/gemma-4-E4B-it-GGUF",
+    "bytes": {
+     "Q3_K_M": 4058137728,
+     "Q4_K_M": 4977171584,
+     "Q5_K_M": 5481798784,
+     "Q6_K": 7074929792,
+     "Q8_0": 8192953472,
+     "BF16": 15053097856,
+     "UD-Q3_K_XL": 4588440704
+    }
+   }
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "name": "Gemma 4 26B-A4B",
+   "family": "Gemma",
+   "hf": "google/gemma-4-26B-A4B-it",
+   "params": 25805936206,
+   "layers": 30,
+   "hidden": 2816,
+   "heads": 16,
+   "kv": [
+    {
+     "layers": 25,
+     "kv_heads": 8,
+     "head_dim": 256,
+     "window": 1024
+    },
+    {
+     "layers": 5,
+     "kv_heads": 2,
+     "head_dim": 512
+    }
+   ],
+   "max_ctx": 262144,
+   "active_params": 3800000000.0,
+   "posts": [
+    "mlx"
+   ],
+   "note": "sliding-window layer는 window 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "bytes": {
+     "Q3_K_M": 12728497888,
+     "Q4_K_M": 16947541728,
+     "Q5_K_M": 21150365408,
+     "Q6_K": 23172478688,
+     "Q8_0": 26859861728,
+     "BF16": 50505137824,
+     "UD-Q3_K_XL": 12907280096
+    },
+    "ud": [
+     "Q3_K_M",
+     "Q4_K_M",
+     "Q5_K_M",
+     "Q6_K"
+    ]
+   },
+   "other_files": {
+    "MLX-8bit": {
+     "repo": "mlx-community/gemma-4-26b-a4b-8bit",
+     "bytes": 27970000000
+    }
+   }
+  },
+  {
+   "id": "gemma-4-31b",
+   "name": "Gemma 4 31B",
+   "family": "Gemma",
+   "hf": "google/gemma-4-31B-it",
+   "params": 31273088876,
+   "layers": 60,
+   "hidden": 5376,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 50,
+     "kv_heads": 16,
+     "head_dim": 256,
+     "window": 1024
+    },
+    {
+     "layers": 10,
+     "kv_heads": 4,
+     "head_dim": 512
+    }
+   ],
+   "max_ctx": 262144,
+   "note": "sliding-window layer는 window 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다. HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/gemma-4-31B-it-GGUF",
+    "bytes": {
+     "Q3_K_M": 14736608192,
+     "Q4_K_M": 18323733440,
+     "Q5_K_M": 21658401728,
+     "Q6_K": 25201486784,
+     "Q8_0": 32635677632,
+     "BF16": 61413190528,
+     "UD-Q3_K_XL": 15380222912
+    }
+   }
+  },
+  {
+   "id": "gpt-oss-20b",
+   "name": "gpt-oss 20B",
+   "family": "OpenAI",
+   "hf": "openai/gpt-oss-20b",
+   "params": 20914757184,
+   "layers": 24,
+   "hidden": 2880,
+   "heads": 64,
+   "kv": [
+    {
+     "layers": 12,
+     "kv_heads": 8,
+     "head_dim": 64,
+     "window": 128
+    },
+    {
+     "layers": 12,
+     "kv_heads": 8,
+     "head_dim": 64
+    }
+   ],
+   "max_ctx": 131072,
+   "active_params": 3600000000.0,
+   "posts": [
+    "unsloth-viz",
+    "rtx6000",
+    "lora"
+   ],
+   "note": "가중치가 원래 MXFP4(약 4.25 bit)라서 GGUF quant를 바꿔도 파일 크기가 거의 같다. sliding-window layer는 window(128 token) 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다.",
+   "gguf": {
+    "repo": "unsloth/gpt-oss-20b-GGUF",
+    "bytes": {
+     "Q3_K_M": 11506103488,
+     "Q4_K_M": 11624759488,
+     "Q5_K_M": 11717357248,
+     "Q6_K": 12041000128,
+     "Q8_0": 12109567168,
+     "BF16": 13792639168
+    }
+   }
+  },
+  {
+   "id": "gpt-oss-120b",
+   "name": "gpt-oss 120B",
+   "family": "OpenAI",
+   "hf": "openai/gpt-oss-120b",
+   "params": 116829156672,
+   "layers": 36,
+   "hidden": 2880,
+   "heads": 64,
+   "kv": [
+    {
+     "layers": 18,
+     "kv_heads": 8,
+     "head_dim": 64,
+     "window": 128
+    },
+    {
+     "layers": 18,
+     "kv_heads": 8,
+     "head_dim": 64
+    }
+   ],
+   "max_ctx": 131072,
+   "active_params": 5100000000.0,
+   "note": "가중치가 원래 MXFP4(약 4.25 bit)라서 GGUF quant를 바꿔도 파일 크기가 거의 같다. sliding-window layer는 window(128 token) 크기까지만 KV cache를 잡는 것으로 계산했다 (llama.cpp 기본 동작). window를 줄이지 않는 runtime에서는 더 든다.",
+   "gguf": {
+    "repo": "unsloth/gpt-oss-120b-GGUF",
+    "bytes": {
+     "Q3_K_M": 62626843232,
+     "Q4_K_M": 62768723552,
+     "Q5_K_M": 62889522272,
+     "Q6_K": 63284496960,
+     "Q8_0": 63387347520,
+     "BF16": 65369017728
+    }
+   }
+  },
+  {
+   "id": "mistral-nemo-12b",
+   "name": "Mistral Nemo 12B",
+   "family": "Mistral",
+   "hf": "mistralai/Mistral-Nemo-Instruct-2407",
+   "params": 12247782400,
+   "layers": 40,
+   "hidden": 5120,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 40,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 131072,
+   "gguf": {
+    "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+    "bytes": {
+     "Q3_K_M": 6083093632,
+     "Q4_K_M": 7477208192,
+     "Q5_K_M": 8727635072,
+     "Q6_K": 10056213632,
+     "Q8_0": 13022372992
+    }
+   }
+  },
+  {
+   "id": "mistral-small-3.2-24b",
+   "name": "Mistral Small 3.2 24B",
+   "family": "Mistral",
+   "hf": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+   "params": 24011361280,
+   "layers": 40,
+   "hidden": 5120,
+   "heads": 32,
+   "kv": [
+    {
+     "layers": 40,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 131072,
+   "note": "HF 파라미터 수에는 vision encoder가 포함되어 있다. GGUF에서는 mmproj 파일로 따로 나오므로 여기 계산에는 들어가지 않는다.",
+   "gguf": {
+    "repo": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+    "bytes": {
+     "Q3_K_M": 11474095648,
+     "Q4_K_M": 14333922848,
+     "Q5_K_M": 16763997728,
+     "Q6_K": 19345952288,
+     "Q8_0": 25054793248,
+     "BF16": 47153532160,
+     "UD-Q3_K_XL": 11850886688
+    }
+   }
+  },
+  {
+   "id": "phi-4",
+   "name": "Phi-4 14B",
+   "family": "Microsoft",
+   "hf": "microsoft/phi-4",
+   "params": 14659507200,
+   "layers": 40,
+   "hidden": 5120,
+   "heads": 40,
+   "kv": [
+    {
+     "layers": 40,
+     "kv_heads": 10,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 16384,
+   "gguf": {
+    "repo": "unsloth/phi-4-GGUF",
+    "bytes": {
+     "Q3_K_M": 7190834752,
+     "Q4_K_M": 8890306112,
+     "Q5_K_M": 10412707392,
+     "Q6_K": 12030258752,
+     "Q8_0": 15580507712,
+     "BF16": 29323406912
+    }
+   }
+  },
+  {
+   "id": "minimax-m2.5",
+   "name": "MiniMax M2.5 (229B-A10B)",
+   "family": "MiniMax",
+   "hf": "MiniMaxAI/MiniMax-M2.5",
+   "params": 228689764864,
+   "layers": 62,
+   "hidden": 3072,
+   "heads": 48,
+   "kv": [
+    {
+     "layers": 62,
+     "kv_heads": 8,
+     "head_dim": 128
+    }
+   ],
+   "max_ctx": 196608,
+   "active_params": 10000000000.0,
+   "posts": [
+    "llamacpp"
+   ],
+   "note": "active 10B는 MiniMax-M2 model card의 수치(230B total, 10B active)이고 M2.5 config도 같은 구조(256 experts 중 8개)다.",
+   "gguf": {
+    "repo": "unsloth/MiniMax-M2.5-GGUF",
+    "bytes": {
+     "Q3_K_M": 109272482368,
+     "Q4_K_M": 138342385216,
+     "Q5_K_M": 162303936224,
+     "Q6_K": 187763083968,
+     "Q8_0": 243136873280,
+     "BF16": 457487025216,
+     "UD-Q3_K_XL": 101296670304
+    }
+   }
+  }
+ ],
+ "facts": [
+  {
+   "model": "minimax-m2.5",
+   "gpu": "rtx-pro-6000-bw",
+   "quant": "UD-Q3_K_XL",
+   "ctx": 32768,
+   "post": "llamacpp",
+   "kind": "measured",
+   "text": "llama.cpp(Vulkan)로 올렸을 때 63 layer 중 8개가 VRAM에 못 들어갔고, 95,122 MiB 사용 / 1,423 MiB 남음."
+  },
+  {
+   "model": "qwen4-35b-a3b",
+   "gpu": "rtx-pro-6000-bw",
+   "quant": "BF16",
+   "post": "qwen4-lora",
+   "kind": "measured",
+   "text": "RTX PRO 6000 (96GB) 1장에서 BF16 그대로 vLLM으로 서빙함 (--gpu-memory-utilization 0.97, --max-num-seqs 16). 체크포인트 106GB, lm_head shard 3.8GB, MTP 평균 수락 길이 2.0~2.2."
+  },
+  {
+   "model": "qwen3-coder-30b-a3b",
+   "gpu": "rtx-pro-6000-bw",
+   "quant": "BF16",
+   "ctx": 50000,
+   "post": "rtx6000",
+   "kind": "config",
+   "text": "vLLM을 --max-model-len 50000, --gpu-memory-utilization 0.95 로 띄운 설정이 글에 있다 (메모리·속도 수치는 글에 없음)."
+  },
+  {
+   "model": "gpt-oss-20b",
+   "gpu": "rtx-pro-6000-bw",
+   "post": "rtx6000",
+   "kind": "config",
+   "text": "vLLM을 --gpu-memory-utilization 0.3 (96GB의 30%), --max-model-len 35096 으로 띄운 설정이 글에 있다 (메모리·속도 수치는 글에 없음)."
+  },
+  {
+   "model": "gpt-oss-20b",
+   "post": "unsloth-viz",
+   "kind": "measured",
+   "text": "모델 구조 출력: embed_tokens [201088, 2880], q_proj [4096, 2880], k_proj/v_proj [512, 2880], layer당 experts 796,538,880 params. 이 페이지의 KV head 수(8 × 64)와 같다."
+  },
+  {
+   "model": "gemma-4-26b-a4b",
+   "quant": "MLX-8bit",
+   "post": "mlx",
+   "kind": "config",
+   "text": "MacBook에서 mlx-community/gemma-4-26b-a4b-8bit 를 mlx_lm.server 로 띄우는 명령이 글에 있다 (메모리·속도 수치는 글에 없음)."
+  },
+  {
+   "model": "llama-3.3-70b",
+   "post": "ollama",
+   "kind": "config",
+   "text": "ollama pull llama3.3 으로 받아 쓰는 과정이 글에 있다 (수치는 없음)."
+  },
+  {
+   "model": "llama-3.1-8b",
+   "post": "rtx6000",
+   "kind": "config",
+   "text": "Continue 플러그인 설정에서 ollama llama3.1:8b 를 chat 모델로 쓴다 (수치는 없음)."
+  }
+ ]
+}

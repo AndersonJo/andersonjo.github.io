@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark Executor Memory &amp; Cost Calculator (EMR, Databricks, K8s)</title>
+<meta name="description" content="Size Spark executors, executor memory, memoryOverhead and shuffle partitions for EMR, Databricks, Dataproc or Kubernetes. Get spark-submit and cost per run.">
+<link rel="canonical" href="https://incredible.ai/calc/spark/">
+<link rel="alternate" hreflang="en" href="https://incredible.ai/calc/spark/">
+<link rel="alternate" hreflang="ko" href="https://incredible.ai/calc/spark/ko/">
+<link rel="alternate" hreflang="x-default" href="https://incredible.ai/calc/spark/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Incredible.AI">
+<meta property="og:title" content="Spark Executor Memory &amp; Cluster Cost Calculator">
+<meta property="og:description" content="Executors per node, executor memory and overhead, shuffle partitions, a ready spark-submit, and the cluster cost per run on EMR, Databricks, Dataproc or Kubernetes.">
+<meta property="og:url" content="https://incredible.ai/calc/spark/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/calc/calc.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://incredible.ai/calc/spark/#app",
+      "name": "Spark Executor Memory & Cluster Cost Calculator",
+      "url": "https://incredible.ai/calc/spark/",
+      "description": "Sizes Apache Spark executors (cores, executor memory, memoryOverhead), driver, shuffle partitions, dynamic allocation and AQE settings for Amazon EMR, EMR Serverless, Databricks, Google Cloud Dataproc, self-managed YARN and Kubernetes, and estimates the cluster cost per run with on-demand and spot prices.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (runs in the browser)",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "dateModified": "2026-12-14",
+      "author": { "@type": "Person", "name": "Anderson Jo", "url": "https://incredible.ai/blog/" },
+      "publisher": { "@type": "Organization", "name": "Incredible.AI", "url": "https://incredible.ai/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Calculators", "item": "https://incredible.ai/calc/" },
+        { "@type": "ListItem", "position": 2, "name": "Spark executor & cost", "item": "https://incredible.ai/calc/spark/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many executors per node should I use in Spark?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Take the cores the node gives to Spark (all vCPUs on EMR and Dataproc, vCPUs minus one on a self-managed Hadoop node), pick 4 or 5 cores per executor, and divide. A 16-vCPU node on EMR runs 4 executors of 4 cores; a self-managed 16-core node with one core kept for the OS runs 3 executors of 5 cores. Then split the node's container memory evenly between them, and if that makes each heap bigger than about 31 GB, use more, smaller executors instead." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between spark.executor.memory and spark.executor.memoryOverhead?",
+          "acceptedAnswer": { "@type": "Answer", "text": "spark.executor.memory is the JVM heap of the executor. spark.executor.memoryOverhead is memory outside the heap in the same container or pod: JVM internals, thread stacks, network buffers, and Python worker processes for PySpark. YARN and Kubernetes size the container as memory + memoryOverhead (+ off-heap and pyspark memory if set). By default the overhead is 10% of the executor memory with a minimum of 384 MiB; Kubernetes uses 40% for non-JVM (PySpark, R) jobs, and Amazon EMR uses 18.75%." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I choose spark.sql.shuffle.partitions?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Divide the shuffle size (Shuffle Write in the Spark UI, or an estimate) by a target of about 128 MB per partition, use at least two partitions per executor core, and round up to a multiple of the total cores so the last wave of tasks is full. The default of 200 is fine for a few GB of shuffle but far too few for hundreds of GB. With Adaptive Query Execution on, set it on the high side: AQE merges small partitions but does not split normal-sized big ones." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why should spark.executor.cores be 5 or less?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Each core runs one task at a time in the same JVM. Past about five concurrent tasks per executor, HDFS and S3 client throughput per task drops and garbage-collection pauses grow with the heap needed to feed them. Cloudera's tuning guide and AWS's EMR guidance both settle on 4 to 5 cores per executor." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why keep the executor heap under 32 GB?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Below roughly 32 GB the JVM stores object references as 4-byte compressed oops. Above it every reference takes 8 bytes, so a heap of 34 to 40 GB holds about the same data as a 31 GB one, and full garbage collections take longer. On large nodes it is better to run more executors with heaps of 31 GB or less." }
+        },
+        {
+          "@type": "Question",
+          "name": "How is executor memory different on Kubernetes and YARN?",
+          "acceptedAnswer": { "@type": "Answer", "text": "On YARN the NodeManager offers a fixed amount of memory (yarn.nodemanager.resource.memory-mb) and rounds every container up to the scheduler's minimum allocation. On Kubernetes the executor pod requests and limits memory at executor memory + memoryOverhead, the node's allocatable memory is what is left after kube-reserved, system-reserved and the eviction threshold, and DaemonSets take a share too. Kubernetes also has no external shuffle service, so dynamic allocation needs spark.dynamicAllocation.shuffleTracking.enabled." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="calc-top">
+  <div class="calc-top-in">
+    <a class="calc-brand" href="/blog/">Incredible.AI</a>
+    <nav class="calc-nav" aria-label="Site">
+      <a href="/calc/">Calculators</a>
+      <a href="/blog/">Blog</a>
+    </nav>
+    <a class="calc-lang" href="/calc/spark/ko/" hreflang="ko" lang="ko">한국어</a>
+  </div>
+</header>
+
+<main class="calc">
+  <p class="calc-crumbs"><a href="/calc/">Calculators</a> › Spark executor &amp; cost</p>
+  <p class="calc-eyebrow">Apache Spark 3.5 / 4.x</p>
+  <h1>Spark executor memory and cluster cost calculator</h1>
+  <p class="calc-lede">Enter the data, the node type and the platform. You get executors per node, <code>spark.executor.cores</code>, <code>spark.executor.memory</code>, <code>memoryOverhead</code>, driver size, shuffle partitions, dynamic allocation and AQE settings, a ready <code>spark-submit</code>, and what the cluster costs per run and per month.</p>
+  <p class="calc-meta" id="sp-counts">Prices as of 2026-12-14. All costs are estimates.</p>
+
+  <form class="calc-form" id="sp-form" onsubmit="return false" aria-label="Job and cluster">
+    <fieldset class="calc-fieldset">
+      <legend>Job</legend>
+      <div class="calc-field">
+        <label for="sp-data" id="sp-data-label">Input data size (GB, as stored)</label>
+        <input id="sp-data" type="number" min="0" step="any" inputmode="decimal" value="500">
+      </div>
+      <div class="calc-field">
+        <label for="sp-format">Format</label>
+        <select id="sp-format"></select>
+      </div>
+      <div class="calc-field">
+        <label for="sp-workload">Workload</label>
+        <select id="sp-workload"></select>
+      </div>
+      <div class="calc-field">
+        <label for="sp-lang">API</label>
+        <select id="sp-lang"></select>
+      </div>
+    </fieldset>
+
+    <fieldset class="calc-fieldset">
+      <legend>Cluster</legend>
+      <div class="calc-field span2">
+        <label for="sp-platform">Platform</label>
+        <select id="sp-platform"></select>
+      </div>
+      <div class="calc-field span2" id="sp-node-field">
+        <label for="sp-node">Worker node type</label>
+        <select id="sp-node"></select>
+      </div>
+      <div class="calc-field span2" id="sp-worker-note" hidden>
+        <span class="calc-label">Worker size</span>
+        <small>EMR Serverless default worker: 4 vCPU, 16 GB, one executor each (14g heap).</small>
+      </div>
+      <div class="calc-field" id="sp-vc-field" hidden>
+        <label for="sp-vc">vCPU per node</label>
+        <input id="sp-vc" type="number" min="1" max="448" step="1" inputmode="numeric">
+      </div>
+      <div class="calc-field" id="sp-mg-field" hidden>
+        <label for="sp-mg">Memory per node (GiB)</label>
+        <input id="sp-mg" type="number" min="1" step="any" inputmode="decimal">
+      </div>
+      <div class="calc-field" id="sp-hr-field" hidden>
+        <label for="sp-hr">Price per node ($/hour)</label>
+        <input id="sp-hr" type="number" min="0" step="any" inputmode="decimal">
+      </div>
+      <div class="calc-field">
+        <span class="calc-label" id="sp-mode-label">Size the cluster by</span>
+        <div class="calc-seg" role="radiogroup" aria-labelledby="sp-mode-label">
+          <label><input type="radio" name="sp-mode" value="nodes" checked><span>Node count</span></label>
+          <label><input type="radio" name="sp-mode" value="runtime"><span>Target runtime</span></label>
+        </div>
+      </div>
+      <div class="calc-field" id="sp-nodes-field">
+        <label for="sp-nodes" id="sp-nodes-label">Worker nodes</label>
+        <input id="sp-nodes" type="number" min="1" max="2000" step="1" inputmode="numeric" value="10">
+      </div>
+      <div class="calc-field" id="sp-target-field" hidden>
+        <label for="sp-target">Target runtime (minutes)</label>
+        <input id="sp-target" type="number" min="1" step="any" inputmode="decimal" value="30">
+      </div>
+      <div class="calc-field" id="sp-spot-field">
+        <label for="sp-spot">Workers on spot: <span id="sp-spot-out">0%</span></label>
+        <input id="sp-spot" type="range" min="0" max="100" step="5" value="0">
+      </div>
+      <div class="calc-field" id="sp-runs-field">
+        <label for="sp-runs">Runs per month</label>
+        <input id="sp-runs" type="number" min="0" step="1" inputmode="numeric" value="30">
+      </div>
+
+      <details class="calc-adv">
+        <summary>Advanced: override assumptions</summary>
+        <div class="calc-fieldset">
+          <div class="calc-field" id="sp-cores-field">
+            <label for="sp-cores">Executor cores</label>
+            <input id="sp-cores" type="number" min="1" max="64" step="1" inputmode="numeric" placeholder="auto">
+            <small>Empty = pick automatically (5 or fewer).</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-rate">Throughput per core (MB/s)</label>
+            <input id="sp-rate" type="number" min="0" step="any" inputmode="decimal">
+            <small>Decoded MB one core processes per second. Measure it from a past run for a real runtime.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-shuffle">Measured shuffle size (GB)</label>
+            <input id="sp-shuffle" type="number" min="0" step="any" inputmode="decimal" placeholder="estimate">
+            <small>"Shuffle Write" from the Spark UI, if you have it.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-collect">Result collected to driver (MB)</label>
+            <input id="sp-collect" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+            <small>collect() / toPandas() size.</small>
+          </div>
+          <div class="calc-field">
+            <label for="sp-startup">Start-up billed per run (min)</label>
+            <input id="sp-startup" type="number" min="0" step="any" inputmode="decimal">
+            <small>Cluster boot time you pay for.</small>
+          </div>
+          <div class="calc-field" id="sp-tier-field" hidden>
+            <label for="sp-tier">Databricks tier</label>
+            <select id="sp-tier">
+              <option value="premium">Premium</option>
+              <option value="enterprise">Enterprise</option>
+            </select>
+          </div>
+        </div>
+      </details>
+    </fieldset>
+  </form>
+
+  <div class="calc-result" id="sp-result" aria-live="polite">
+    <noscript><p class="calc-error">The calculator needs JavaScript. The method is explained below.</p></noscript>
+  </div>
+
+  <div id="sp-after">
+    <div class="calc-share">
+      <input id="sp-share-url" type="text" readonly aria-label="Link to this result">
+      <button id="sp-copy-link" class="calc-btn" type="button">Copy link</button>
+    </div>
+  </div>
+
+  <section class="calc-prose" id="how">
+    <h2>How this is calculated</h2>
+    <p>Every number comes from the rules below. Spark's own defaults are quoted from the Spark 3.5 and 4.x documentation; where we use a rule of thumb instead, it says so and says why.</p>
+
+    <h3>1. What one node gives to executors</h3>
+    <div class="calc-formula">EMR            YARN memory = EMR's per-instance default of yarn.nodemanager.resource.memory-mb
+               (m5.4xlarge: 57,344 MB of 64 GiB). All vCPUs are used.
+Dataproc       YARN memory ≈ 75% of VM memory, containers rounded up to 1,024 MB
+Self-managed   node RAM − 1 GB, vCPUs − 1 (OS, DataNode, NodeManager), rounded to 1,024 MB
+Kubernetes     allocatable = RAM − kube/system reserve − 100 MiB eviction
+               reserve = 25% of first 4 GiB + 20% of next 4 + 10% of next 8 + 6% up to 128 + 2% above
+               then − 512 MiB and − 0.2 vCPU for DaemonSets (logging, CNI)
+Databricks     one executor per worker using every core; heap set by Databricks</div>
+    <p>The Kubernetes reservation is GKE's published formula. EKS (255 MiB + 11 MiB per pod) and AKS (20 MB per pod + 50 MB, capped at 25%) land in the same range for these node sizes.</p>
+
+    <h3>2. Executor shape</h3>
+    <div class="calc-formula">for cores c = 5, 4, 3, 2, 1:
+    executors per node  n = floor(node cores / c)
+    container budget       = node memory / n
+    heap                   = largest multiple of 256 MiB with
+                             roundUp(heap + overhead(heap), allocation unit) ≤ budget
+    overhead(heap)         = max(384 MiB, factor × heap)
+pick the c that uses the most cores; a heap over 31 GiB counts as 90% of its cores;
+ties go to the wider executor</div>
+    <ul>
+      <li><b>Overhead factor.</b> Spark's default is 0.10 (<code>spark.executor.memoryOverheadFactor</code>), and 0.40 for non-JVM jobs on Kubernetes. Amazon EMR's own guidance uses 0.1875, so EMR gets 0.1875. For PySpark on YARN we use 0.20: Python workers live in the overhead and 10% is often too little.</li>
+      <li><b>Why at most 5 cores.</b> Cloudera's tuning guide (Ryza, 2015) and AWS's EMR memory guide both cap executors at 5 concurrent tasks for client I/O throughput and GC.</li>
+      <li><b>Why 31 GiB.</b> Under 32 GiB the JVM keeps compressed object pointers. Spark's tuning guide mentions <code>-XX:+UseCompressedOops</code> for the same reason.</li>
+      <li><b>Where sources disagree.</b> AWS's 2019 EMR post splits each executor's share 90% heap / 10% overhead. Spark computes the overhead as 10% <em>of the heap</em>, so we solve heap + 0.10 × heap = budget. That gives a slightly bigger heap for the same container, and it is what Spark will actually request. The AWS post also keeps 1 core and 1 GB per node; EMR's current best-practice guide uses every vCPU and EMR's YARN memory table, which is what we use for EMR.</li>
+    </ul>
+    <p>Inside the heap Spark keeps 300 MiB reserved. 60% of the rest (<code>spark.memory.fraction</code>) is unified execution + storage memory, half of it protected for cached blocks (<code>spark.memory.storageFraction</code> 0.5). The other 40% is user memory for your own objects.</p>
+
+    <h3>3. Driver</h3>
+    <p>4 GB for ETL and streaming, 8 GB for joins and aggregations (broadcast tables are built on the driver), 16 GB for ML. If you collect results, <code>spark.driver.maxResultSize</code> becomes 1.5 × the result and the driver heap at least twice that plus 2 GB. On EMR and Dataproc the driver runs in client mode on the primary node, so it costs a node but no executor room. On self-managed YARN (cluster mode) and Kubernetes the driver takes room on a worker, so the executor count drops by the slots it displaces.</p>
+
+    <h3>4. Data, partitions and runtime</h3>
+    <div class="calc-formula">decoded size      = stored size × expansion   (Parquet/ORC 3, Avro 1.5, CSV 1, JSON 0.8, .gz text 3.5–4)
+shuffle size      = decoded × workload share × 0.5 compression
+                    (ETL 0.25, joins 1.0, aggregation 0.5, ML 0.5) — or your measured number
+shuffle partitions = max(shuffle / 128 MiB, 2 × total cores), rounded up to a multiple of total cores
+input splits      = min(128 MiB, max(4 MiB, stored size / default parallelism))   (Spark's own rule)
+default.parallelism = 2 × total executor cores
+runtime           = decoded size / (throughput per core × total cores)
+                    throughput: ETL 50, aggregation 30, joins 15, ML 10, streaming 20 MB/s per core</div>
+    <ul>
+      <li>The expansion factors and throughput per core are rules of thumb, not measurements. Your job's real numbers depend on the schema, the code, and the storage; overwrite them under <i>Advanced</i> with numbers from a past run and the runtime and cost follow.</li>
+      <li>128 MiB per shuffle partition matches <code>spark.sql.files.maxPartitionBytes</code>, so shuffle tasks are about the size of scan tasks: big enough that per-task overhead is small, small enough to sort in memory. Spark's AQE advisory size defaults to 64 MB; we raise it to 128m and set <code>coalescePartitions.parallelismFirst=false</code>, because with the default <code>true</code> AQE ignores the advisory size and only keeps partitions above 1 MB.</li>
+      <li>Spark's tuning guide says 2–3 tasks per core. We use 2 for <code>spark.default.parallelism</code> (as AWS's EMR post does) and as the floor for shuffle partitions.</li>
+      <li>Streaming: the cluster is sized for twice the average input rate, shuffle partitions are 2 × cores and cannot change after the first run (they are stored in the checkpoint), and dynamic allocation is off.</li>
+    </ul>
+
+    <h3>5. Cost</h3>
+    <div class="calc-formula">per hour = workers × (on-demand × (1 − spot share) + spot × spot share)
+         + primary/driver node (always on-demand)
+         + EMR fee × all nodes          (EMR, charged on spot nodes too)
+         + $0.01 × vCPU × all nodes     (Dataproc)
+         + DBU/h × $ per DBU × all nodes (Databricks, Jobs Compute)
+         EMR Serverless: (executors + driver) × (4 vCPU × $/vCPU-h + 16 GB × $/GB-h)
+per run  = per hour × (runtime + start-up), at least 1 minute
+per month = per run × runs per month   (streaming: per hour × 730)</div>
+    <ul>
+      <li>Prices: AWS us-east-1, GCP us-central1, Azure East US, Linux on-demand, read on 2026-12-14 from the providers' price lists (links below). Spot prices are a snapshot of the same day and move hourly.</li>
+      <li>Start-up time billed per run: EMR 8 min, Databricks 5 min, Dataproc 2 min, Kubernetes and EMR Serverless 1 min, self-managed 0. Change it under <i>Advanced</i>.</li>
+      <li>Not included: storage (S3, GCS, EBS), data transfer, the Kubernetes control plane, reserved-instance or savings-plan discounts, taxes.</li>
+      <li>The comparison table keeps your runtime and re-sizes the node count for every same-size node type on the same cloud. It assumes the same throughput per core everywhere, which understates newer CPU generations.</li>
+    </ul>
+
+    <h3>Worked example you can check</h3>
+    <p>Cloudera's tuning guide sizes 6 nodes with 16 cores and 64 GB each. With one core and 1 GB kept per node, it arrives at <code>--num-executors 17 --executor-cores 5 --executor-memory 19G</code>: 3 executors per node, minus one slot for the application master. <a href="/calc/spark/?p=yarn&amp;n=custom&amp;vc=16&amp;mg=64&amp;nn=6&amp;w=etl">This calculator gives the same 17 × 5 cores × 19g</a> with today's 10% overhead (19,456 + 1,945 MiB rounds to a 21 GiB container). The guide used the Spark 1.3 overhead of 7%; the result is the same.</p>
+  </section>
+
+  <section class="calc-prose calc-faq" id="faq">
+    <h2>FAQ</h2>
+    <h3>How many executors per node should I use in Spark?</h3>
+    <p>Take the cores the node gives to Spark (all vCPUs on EMR and Dataproc, vCPUs minus one on a self-managed Hadoop node), pick 4 or 5 cores per executor, and divide. A 16-vCPU node on EMR runs 4 executors of 4 cores; a self-managed 16-core node with one core kept for the OS runs 3 executors of 5 cores. Then split the node's container memory evenly between them, and if that makes each heap bigger than about 31 GB, use more, smaller executors instead.</p>
+    <h3>What is the difference between spark.executor.memory and spark.executor.memoryOverhead?</h3>
+    <p><code>spark.executor.memory</code> is the JVM heap of the executor. <code>spark.executor.memoryOverhead</code> is memory outside the heap in the same container or pod: JVM internals, thread stacks, network buffers, and Python worker processes for PySpark. YARN and Kubernetes size the container as memory + memoryOverhead (+ off-heap and pyspark memory if set). By default the overhead is 10% of the executor memory with a minimum of 384 MiB; Kubernetes uses 40% for non-JVM (PySpark, R) jobs, and Amazon EMR uses 18.75%.</p>
+    <h3>How do I choose spark.sql.shuffle.partitions?</h3>
+    <p>Divide the shuffle size (Shuffle Write in the Spark UI, or an estimate) by a target of about 128 MB per partition, use at least two partitions per executor core, and round up to a multiple of the total cores so the last wave of tasks is full. The default of 200 is fine for a few GB of shuffle but far too few for hundreds of GB. With Adaptive Query Execution on, set it on the high side: AQE merges small partitions but does not split normal-sized big ones.</p>
+    <h3>Why should spark.executor.cores be 5 or less?</h3>
+    <p>Each core runs one task at a time in the same JVM. Past about five concurrent tasks per executor, HDFS and S3 client throughput per task drops and garbage-collection pauses grow with the heap needed to feed them. Cloudera's tuning guide and AWS's EMR guidance both settle on 4 to 5 cores per executor.</p>
+    <h3>Why keep the executor heap under 32 GB?</h3>
+    <p>Below roughly 32 GB the JVM stores object references as 4-byte compressed oops. Above it every reference takes 8 bytes, so a heap of 34 to 40 GB holds about the same data as a 31 GB one, and full garbage collections take longer. On large nodes it is better to run more executors with heaps of 31 GB or less.</p>
+    <h3>How is executor memory different on Kubernetes and YARN?</h3>
+    <p>On YARN the NodeManager offers a fixed amount of memory (<code>yarn.nodemanager.resource.memory-mb</code>) and rounds every container up to the scheduler's minimum allocation. On Kubernetes the executor pod requests and limits memory at executor memory + memoryOverhead, the node's allocatable memory is what is left after kube-reserved, system-reserved and the eviction threshold, and DaemonSets take a share too. Kubernetes also has no external shuffle service, so dynamic allocation needs <code>spark.dynamicAllocation.shuffleTracking.enabled</code>.</p>
+  </section>
+
+  <section class="calc-prose" id="sources">
+    <h2>Sources</h2>
+    <ul class="calc-sources">
+      <li>Spark configuration (memoryOverhead, memoryOverheadFactor, memory.fraction, maxResultSize, dynamic allocation): <a href="https://spark.apache.org/docs/latest/configuration.html" rel="noopener">spark.apache.org/docs/latest/configuration.html</a>, checked against <a href="https://spark.apache.org/docs/3.5.4/configuration.html" rel="noopener">3.5.4</a></li>
+      <li>Spark tuning (300 MiB reserved, 2–3 tasks per core, compressed oops): <a href="https://spark.apache.org/docs/latest/tuning.html" rel="noopener">tuning.html</a>; AQE defaults: <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html" rel="noopener">sql-performance-tuning.html</a>; Kubernetes pod memory: <a href="https://spark.apache.org/docs/latest/running-on-kubernetes.html" rel="noopener">running-on-kubernetes.html</a>; YARN: <a href="https://spark.apache.org/docs/latest/running-on-yarn.html" rel="noopener">running-on-yarn.html</a>; streaming configs fixed by the checkpoint: <a href="https://spark.apache.org/docs/4.0.1/streaming/additional-information.html" rel="noopener">Structured Streaming, additional information</a></li>
+      <li>Cloudera, Sandy Ryza, <a href="https://www.cloudera.com/blog/technical/how-to-tune-your-apache-spark-jobs-part-2.html" rel="noopener">How-to: Tune Your Apache Spark Jobs (Part 2)</a></li>
+      <li>AWS, <a href="https://web.archive.org/web/20221226191857/https://aws.amazon.com/blogs/big-data/best-practices-for-successfully-managing-memory-for-apache-spark-applications-on-amazon-emr/" rel="noopener">Best practices for managing memory for Spark applications on Amazon EMR</a> (archived) and the <a href="https://aws.github.io/aws-emr-best-practices/docs/bestpractices/Applications/Spark/performance" rel="noopener">EMR best practices guide</a> (overhead factor 0.1875)</li>
+      <li>EMR YARN memory per instance: <a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hadoop-task-config.html" rel="noopener">emr-hadoop-task-config.html</a>; EMR Spark defaults: <a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark-configure.html" rel="noopener">emr-spark-configure.html</a>; EMR Serverless workers: <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/app-behavior.html" rel="noopener">app-behavior.html</a>, <a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-spark.html" rel="noopener">jobs-spark.html</a></li>
+      <li>Dataproc YARN share and allocation unit: <a href="https://cloud.google.com/data-fusion/docs/concepts/cluster-sizing" rel="noopener">Google Cloud cluster sizing</a>; Databricks one executor per worker: <a href="https://kb.databricks.com/clusters/multiple-executors-single-worker" rel="noopener">kb.databricks.com</a>; GKE node reservation: <a href="https://cloud.google.com/kubernetes-engine/docs/concepts/plan-node-sizes" rel="noopener">plan-node-sizes</a></li>
+      <li>Prices (2026-12-14): <a href="https://aws.amazon.com/ec2/pricing/on-demand/" rel="noopener">EC2 on-demand</a>, <a href="https://aws.amazon.com/emr/pricing/" rel="noopener">EMR</a>, <a href="https://aws.amazon.com/ec2/spot/pricing/" rel="noopener">EC2 spot</a>, <a href="https://cloud.google.com/products/compute/pricing/general-purpose" rel="noopener">Compute Engine</a>, <a href="https://cloud.google.com/spot-vms/pricing" rel="noopener">GCP spot</a>, <a href="https://cloud.google.com/dataproc/pricing" rel="noopener">Dataproc</a>, <a href="https://prices.azure.com/api/retail/prices" rel="noopener">Azure Retail Prices API</a>, <a href="https://www.databricks.com/product/pricing/lakeflow-jobs" rel="noopener">Databricks Jobs</a>, <a href="https://azure.microsoft.com/pricing/details/databricks/" rel="noopener">Azure Databricks</a>. The full table with a source per row is in <a href="/assets/calc/spark/data.json">data.json</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="calc-foot">
+  <div class="calc-foot-in">
+    <span>Incredible.AI · Anderson Jo</span>
+    <a href="/calc/">All calculators</a>
+    <a href="/blog/">Blog</a>
+    <a href="/calc/spark/ko/" hreflang="ko" lang="ko">한국어</a>
+  </div>
+</footer>
+
+<script>window.SPARK_CFG = { dataUrl: "/assets/calc/spark/data.json?v=2" };</script>
+<script src="/assets/calc/common.js?v=2"></script>
+<script src="/assets/calc/spark/calc.js?v=2"></script>
+<script src="/assets/calc/spark/app.js?v=2"></script>
+</body>
+</html>

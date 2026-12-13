@@ -5,7 +5,7 @@ description: "Artificial Intelligence and BigData"
 encoding: "utf-8"
 
 baseurl: ""
-url: "http://incredible.ai"
+url: "https://incredible.ai"
 exclude: ["_backups", "_site", ".git", ".idea"]
 
 
@@ -13,6 +13,7 @@ exclude: ["_backups", "_site", ".git", ".idea"]
 theme: minima
 plugins:
   - jekyll-feed
+  - jekyll-sitemap
 
 # twitter_username:
 github_username:  AndersonJo
